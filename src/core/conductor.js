@@ -5,11 +5,13 @@ import { playNote } from './audio.js';
 
 const EARLY_ALLOWANCE = 0.72;   // a note may be played this fraction of its beat gap after the previous one
 
-export function createConductor(chart) {
-  const steps = chart.steps;
+/** bars: optional list of [from, to] bar ranges to play (a shorter cut of the song). */
+export function createConductor(chart, bars = null) {
+  const steps = bars ? chart.steps.filter(st => bars.some(([a, b]) => st.bar >= a && st.bar <= b)) : chart.steps;
   const s = { i: 0, lastHit: 0, readyAt: 0, started: false, finished: false };
 
   return {
+    get length() { return steps.length; },
     get index() { return s.i; },
     get started() { return s.started; },
     get finished() { return s.finished; },

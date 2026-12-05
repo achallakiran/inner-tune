@@ -8,13 +8,13 @@ with the music. Stop playing and the world stops — and its character lets you 
 
 ## Current step: play test — Moonlight Lake
 
-The whole first movement of the Moonlight Sonata is playable on the grid.
-
-- **Play**: tap the brightest key. The three fainter keys show what comes next. A key fills up as its beat arrives and only plays on the beat (late is fine). You play the rippling triplets; the melody and bass join in at the right moments.
-- **Story**: the lighting follows your progress through the song, from dusk to night to moonlight. The key colour changes with it: pale and cool on the warm dusk, gold on the blue night.
-- **Stop playing** and the world stops. The fisherman turns to look at you, then knocks on the screen ("OI!"), then sighs and waits. Play again to carry on.
-- Panel (**+**): the **Story** slider overrides the lighting, **Follow song** hands it back, **Restart**, **Keys**, **Glow**.
-- URL options: `?t=0.5` fixes the lighting, `?idle=9` previews the idle reaction at 9 seconds, `?nokeys` hides the keys.
+- **Play**: tap the brightest key. The three fainter keys show what comes next. A key fills up as its beat arrives and only plays on the beat (late is fine). You play the rippling triplets; the melody and bass join in on their own.
+- **Length**: by default you play the *story cut*: the opening (bars 1–4), then the return of the theme and the coda (bars 42–69), about 2½ minutes. Add `?full` to play all 69 bars (about 5 minutes). The thin line at the bottom shows how far you are.
+- **Story**: he rows out from the pier, casts, lights his lantern, gets a bite, holds up a little silver fish and lets it go, looks up at the moon, and rows home. The lighting goes from dusk to night to moonlight, and the keys turn from pale blue to gold.
+- **Stop playing** and the world freezes. Then he turns to you, knocks on the screen, sulks, and finally falls asleep. Every line is picked at random from a few, so it changes each time. Play again and he notices.
+- **End**: he thanks you, and a "Play again" card appears.
+- Panel (**+**): **Story** slider overrides the lighting, **Follow song**, **Restart**, **Keys**, **Glow**.
+- URL options: `?full`, `?t=0.5` lighting, `?s=0.66` story moment, `?idle=25` idle reaction at 25 s, `?nokeys`.
 
 ## Structure
 

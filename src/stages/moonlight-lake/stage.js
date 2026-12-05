@@ -7,16 +7,33 @@ export default {
   mood: 'quiet, longing, accepting',
   story: 'An old fisherman rows out alone at dusk. Night falls, mist rolls in, the moon breaks through, and the lake glows.',
 
-  // What the character says. Idle lines escalate the longer the player stops.
+  // Song length: the story cut plays the opening, then jumps to the return of the theme (bar 42 = bar 5)
+  // and the coda. ?full plays all 69 bars.
+  cut: [[1, 4], [42, 69]],
+
+  // The fisherman's story, as fractions of the song (0 = first note, 1 = last).
+  story: {
+    rowOut: [0.0, 0.12], cast: [0.12, 0.16], lantern: [0.24, 0.27],
+    bite: [0.5, 0.6], reel: [0.6, 0.64], release: [0.72, 0.75],
+    lookUp: [0.78, 0.9], rowHome: [0.9, 0.99],
+  },
+
+  // What he says. Each moment has a few lines; one is picked at random, never the same twice in a row.
   lines: {
-    start: 'The lake is waiting…',
-    idle: [
-      ['…'],                                   // 1: the world freezes
-      ['Hello?', 'The lake went still…'],       // 2: he turns and looks at you
-      ['OI!', 'Keep playing!'],                 // 3: he knocks on the glass
-      ['*sigh*', 'I’ll wait.'],                 // 4: he gives up for now
+    start: [['The lake is waiting…'], ['Play, and I’ll row.'], ['One more night on the water.']],
+    beats: [
+      { at: 0.17, pool: [['Now… we wait.'], ['Quiet now.'], ['Easy does it.']] },
+      { at: 0.5, pool: [['A bite!'], ['Oh! Something’s there…'], ['Hold on, hold on…']] },
+      { at: 0.65, pool: [['Look at you.'], ['Such a little one.'], ['Silver as the moon.']] },
+      { at: 0.73, pool: [['Go on, little one.'], ['Back you go.'], ['Not tonight, friend.']] },
+      { at: 0.8, pool: [['There she is.'], ['The moon came after all.']] },
     ],
-    end: 'Thank you.',
+    // Idle escalation. (Level 1, the first second or two, just freezes the world, with no bubble.)
+    look: [['Hello?'], ['The lake went still…'], ['Did you… stop?'], ['Psst.', 'The music?'], ['Everything froze…']],
+    knock: [['OI!', 'Keep playing!'], ['HEY!', 'The fish can hear', 'the silence!'], ['KNOCK KNOCK!', 'Anyone in there?'], ['OI!', 'My oar is stuck', 'in mid-air!']],
+    sulk: [['*sigh*', 'I’ll wait.'], ['Fine.', 'I have all night.'], ['The moon won’t rise', 'by itself, you know…'], ['…I’ll just sit here.']],
+    resume: [['Ah. There it is.'], ['That’s better.'], ['Back to it.'], ['Finally!']],
+    end: [['Thank you.', 'Good night.'], ['Thank you.', 'Same time tomorrow?']],
   },
   emotion: 'sad',  // drives the eyes in the close-up: sad | angry | surprised | happy
 

@@ -45,3 +45,15 @@ html, body { height: 100%; overflow: hidden; background: #070b1c; color: #faeeda
 .bubble.shout::after { background: #ffe36b; box-shadow: 4px 4px 0 0 #ffe36b, 0 0 0 4px #2a0d0d, 4px 4px 0 4px #2a0d0d; }
 .bubble.pop { animation: pop .28s steps(4) both; }
 @keyframes pop { from { scale: .6; } to { scale: 1; } }
+
+.bubble.sleepy { background: transparent; color: #dfe6ff; box-shadow: none; font-size: 14px; letter-spacing: .1em; }
+.bubble.sleepy::after { display: none; }
+#progress { position: fixed; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(250, 215, 150, .45);
+  transform-origin: left; transform: scaleX(0); transition: transform .3s; pointer-events: none; }
+.endcard { position: fixed; right: 8%; top: 50%; translate: 0 -50%; text-align: center; font-family: 'Pixel', monospace;
+  color: #fbf3e4; opacity: 0; pointer-events: none; transition: opacity 1.2s; z-index: 6; }
+.endcard.show { opacity: 1; pointer-events: auto; }
+.endcard .t { font-size: 20px; margin-bottom: 14px; text-shadow: 0 2px 0 #1b1420; }
+.endcard .s { font-size: 10px; opacity: .75; margin-bottom: 22px; }
+.endcard button { font-family: inherit; font-size: 11px; color: #1b1420; background: #fad796; border: 0; padding: 10px 14px;
+  box-shadow: 0 0 0 4px #1b1420; }

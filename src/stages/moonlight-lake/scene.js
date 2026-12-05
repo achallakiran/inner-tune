@@ -132,9 +132,16 @@ export function buildScene(core, stage) {
   hull.box(2.2, 0.12, -0.6, 0.55, 0.85, 1.2, C.wood);
   hull.box(-2.6, 0.12, -0.6, 0.4, 0.72, 1.2, C.wood);
   hull.box(-0.2, 0.3, -0.6, 0.5, 0.1, 1.2, C.woodLight);
-  hull.box(-1.4, 0.62, -0.75, 2.6, 0.08, 0.08, '#4a2f20');
   hull.box(-2.5, 0.95, -0.06, 0.12, 0.9, 0.12, '#2b1c14');
   boat.add(hull.mesh(solid));
+  const oars = [];
+  for (const side of [-1, 1]) {                                  // oars pivot on the gunwales
+    const ob = new VoxelBuilder();
+    ob.box(-0.04, -0.04, 0, 0.08, 0.08, 2.3, '#4a2f20');
+    ob.box(-0.05, -0.05, 1.9, 0.1, 0.1, 0.55, '#5e3f2b');
+    const o = ob.mesh(solid); o.position.set(-0.4, 0.7, side * 0.7); o.scale.z = side;
+    o.userData.side = side; boat.add(o); oars.push(o);
+  }
   const body = new VoxelBuilder();
   body.box(-1.1, 0.32, -0.32, 0.75, 0.35, 0.64, '#2a2a30');
   body.box(-1.33, 0.62, -0.34, 0.78, 0.95, 0.68, C.coat);
@@ -176,6 +183,18 @@ export function buildScene(core, stage) {
   const fishLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
     new THREE.LineBasicMaterial({ color: 0xc9d0e0, transparent: true, opacity: 0.18 }));
   scene.add(fishLine);
+  const fishB = new VoxelBuilder();
+  fishB.box(-0.09, -0.32, -0.05, 0.18, 0.5, 0.1, '#c9d3e2');
+  fishB.box(-0.12, -0.48, -0.03, 0.24, 0.14, 0.06, '#9fb0c8');
+  fishB.box(-0.05, 0.1, -0.04, 0.1, 0.08, 0.08, '#8090a8');
+  const fish = fishB.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
+  fish.visible = false; fish.scale.setScalar(1.7); scene.add(fish);
+  const splashes = [0, 1].map(() => {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 32), new THREE.MeshBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: 0, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.position.y = 0.03; scene.add(m); m.userData.at = -99; return m;
+  });
+  let splashI = 0;
+  function splash(x, z, t) { const m = splashes[splashI++ % 2]; m.position.x = x; m.position.z = z; m.userData.at = t; }
   const boatLampMat = glowMaterial(C.lamp, 1);
   const blB = new VoxelBuilder(); blB.box(-2.6, 0.62, -0.16, 0.32, 0.38, 0.32, '#ffffff');
   const boatLamp = blB.mesh(boatLampMat);
@@ -183,7 +202,8 @@ export function buildScene(core, stage) {
   const lanternLight = new THREE.PointLight(0xffb866, 2, 14, 1.4);
   lanternLight.position.set(-2.3, 1.0, 0.6);
   boat.add(lanternLight);
-  boat.position.set(-5.2, 0, 1.2);
+  const PIER_SPOT = new THREE.Vector3(-9.8, 0, -2.7), FISH_SPOT = new THREE.Vector3(-5.2, 0, 1.2);
+  boat.position.copy(PIER_SPOT);
   scene.add(boat);
 
   const pierLight = new THREE.PointLight(0xffb866, 2, 10, 1.6); pierLight.position.set(lampX, 3.0, lampZ + 0.4);
@@ -223,14 +243,16 @@ export function buildScene(core, stage) {
   const tmp = new THREE.Vector3(), tip = new THREE.Vector3(), lampWorld = new THREE.Vector3(), headWorld = new THREE.Vector3();
   const res = new THREE.Vector2();
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), closePos = new THREE.Vector3(), closeLook = new THREE.Vector3();
-  const look = { turn: 0, close: 0, shake: 0 };
+  const look = { turn: 0, close: 0, shake: 0, sleep: 0 };
+  const st = stage.story; let lastStory = 0;
   const keyRGB = new THREE.Color();
 
   /**
    * time: world time (stops when the world is frozen). tod: story progress 0..1.
-   * react: { close 0..1 camera close-up, turn 0..1 head toward player, emotion, shake 0..1, lean 0..1 }
+   * story: the fisherman's progress 0..1 (follows the song).
+   * react: { close 0..1 camera close-up, turn 0..1 head toward player, emotion, shake 0..1, lean 0..1, sleep 0..1 }
    */
-  function update(time, dt, tod, react = {}) {
+  function update(time, dt, tod, react = {}, story = tod) {
     const p = pal.sample(tod);
     skyDir(stage.sunAzimuth, p.sunElev, sunDir);
     skyDir(stage.moonAzimuth, p.moonElev, moonDir);
@@ -250,12 +272,44 @@ export function buildScene(core, stage) {
 
     const flick = 1 + Math.sin(time * 7.3) * 0.04 + Math.sin(time * 13.1) * 0.03;
     lampMat.setIntensity(p.lantern * 2.2 * flick);
-    boatLampMat.setIntensity(p.lantern * 2.4 * flick);
+    const lit = seg(story, st.lantern[0], st.lantern[1]);
+    const lightUp = lit * (1 + 1.5 * Math.max(0, 1 - Math.abs(story - st.lantern[1]) / 0.02));
+    boatLampMat.setIntensity(p.lantern * 2.4 * flick * lightUp);
     bulbMat.setIntensity(p.lantern * 1.7);
     windowMat.setIntensity(p.windows * 1.8);
-    lanternLight.intensity = p.lantern * 3.2 * flick;
+    lanternLight.intensity = p.lantern * 3.2 * flick * lightUp;
     pierLight.intensity = p.lantern * 2.4 * flick;
     cabinLight.intensity = p.windows * 2.2;
+
+    // ---- the fisherman's story ----
+    const out = easeInOut(seg(story, st.rowOut[0], st.rowOut[1])), home = easeInOut(seg(story, st.rowHome[0], st.rowHome[1]));
+    const travel = out * (1 - home);
+    boat.position.x = PIER_SPOT.x + (FISH_SPOT.x - PIER_SPOT.x) * travel;
+    boat.position.z = PIER_SPOT.z + (FISH_SPOT.z - PIER_SPOT.z) * travel;
+    const rowing = (story > st.rowOut[0] && story < st.rowOut[1]) || (story > st.rowHome[0] && story < st.rowHome[1]);
+    boat.rotation.y = rowing ? Math.sin(time * 1.2) * 0.04 : 0;
+    for (const o of oars) {
+      const r = rowing ? time * 2.6 : 0;
+      o.rotation.y = rowing ? Math.sin(r) * 0.55 * o.userData.side : -0.9 * o.userData.side;   // stowed along the boat when not rowing
+      o.rotation.x = rowing ? (0.35 + Math.cos(r) * 0.18) * o.userData.side : 0.1 * o.userData.side;
+    }
+    const cast = seg(story, st.cast[0], st.cast[1]);
+    const castSwing = cast < 1 ? Math.sin(cast * Math.PI) * 0.5 : 0;           // swings back, then out
+    const biting = story > st.bite[0] && story < st.reel[1];
+    const reel = seg(story, st.reel[0], st.reel[1]), released = seg(story, st.release[0], st.release[1]);
+    const holding = story >= st.reel[1] && story < st.release[1];
+    rod.rotation.z = 1.35 + (0.62 - 1.35) * easeInOut(cast) + castSwing
+      - (biting ? 0.12 + Math.sin(time * 11) * 0.05 * (1 - reel) : 0) + (holding ? 0.35 : 0) + reel * 0.35 * (story < st.reel[1] ? 1 : 0);
+    fishLine.visible = cast > 0.8 && home < 0.05;
+    if (story >= st.cast[1] && lastStory < st.cast[1]) splash(tip.x, tip.z, time);
+    if (story >= st.bite[0] && lastStory < st.bite[0]) splash(tip.x, tip.z, time);
+    if (story >= st.release[1] && lastStory < st.release[1]) splash(tip.x, tip.z, time);
+    lastStory = story;
+    for (const m of splashes) {
+      const k = (time - m.userData.at) / 1.6;
+      m.material.opacity = k >= 0 && k < 1 ? 0.5 * (1 - k) : 0;
+      m.scale.setScalar(0.3 + k * 1.6);
+    }
 
     boat.position.y = Math.sin(time * 0.9) * 0.06;
     boat.rotation.z = Math.sin(time * 0.7) * 0.02;
@@ -267,19 +321,25 @@ export function buildScene(core, stage) {
     // ---- character reactions (real time, so he can move while the world is frozen) ----
     const k = 1 - Math.exp(-dt * 4);
     look.turn += ((react.turn ?? 0) - look.turn) * k;
-    look.close += ((react.close ?? 0) - look.close) * (1 - Math.exp(-dt * 2.2));
+    // the camera also leans in a little for the story's big moments (the catch, the moon)
+    const focus = Math.max(story > st.bite[0] && story < st.release[1] + 0.02 ? 0.32 : 0, story > st.lookUp[0] && story < st.lookUp[1] ? 0.18 : 0);
+    look.close += (Math.max(react.close ?? 0, focus) - look.close) * (1 - Math.exp(-dt * 1.6));
     look.shake = Math.max(react.shake ?? 0, look.shake - dt * 3);
+    look.sleep += ((react.sleep ?? 0) - look.sleep) * (1 - Math.exp(-dt * 1.2));
+    const lookUp = seg(story, st.lookUp[0], st.lookUp[0] + 0.03) * (1 - seg(story, st.lookUp[1] - 0.02, st.lookUp[1]));
+    const watchFish = holding ? 1 : 0;
     // head faces +x (along the rod); turning by +π/2 around y points the face at the camera (+z)
     head.rotation.y = -Math.PI / 2 * look.turn + Math.sin(time * 0.4) * 0.05 * (1 - look.turn);
-    head.rotation.z = 0.08 * look.turn;
+    head.rotation.z = 0.08 * look.turn + 0.45 * lookUp * (1 - look.turn) + 0.15 * watchFish - 0.55 * look.sleep
+      + Math.sin(performance.now() / 1000 * 1.1) * 0.03 * look.sleep;
     const emo = react.emotion ?? 'sad';
     const blink = (Math.sin(performance.now() / 1000 * 1.7) > 0.985) ? 1 : 0;
     for (const lid of lids) {
-      const drop = blink ? 0.09 : emo === 'sad' ? 0.035 : emo === 'angry' ? 0.03 : emo === 'surprised' ? -0.04 : 0;
+      const drop = look.sleep > 0.5 || blink ? 0.09 : emo === 'sad' ? 0.035 : emo === 'angry' ? 0.03 : emo === 'surprised' ? -0.04 : 0;
       lid.position.y = 0.11 - drop;
       lid.rotation.x = emo === 'sad' ? -0.35 * lid.userData.side : emo === 'angry' ? 0.4 * lid.userData.side : 0;
     }
-    eyes.visible = look.turn > 0.3 || look.close > 0.2;
+    eyes.visible = look.turn > 0.3 || look.close > 0.2 || look.sleep > 0.3;
 
     // camera: wide shot ↔ close-up on his face
     head.getWorldPosition(headWorld);
@@ -296,7 +356,17 @@ export function buildScene(core, stage) {
     rod.updateWorldMatrix(true, false);
     tip.set(4.6, 0, 0).applyMatrix4(rod.matrixWorld);
     const pos = fishLine.geometry.attributes.position;
-    pos.setXYZ(0, tip.x, tip.y, tip.z); pos.setXYZ(1, tip.x + 0.2, 0.02, tip.z + 0.2); pos.needsUpdate = true;
+    let endY = 0.02;
+    fish.visible = (story > st.reel[0] + 0.01 && story < st.release[1]) && fishLine.visible;
+    if (fish.visible) {
+      const rise = story < st.reel[1] ? easeInOut(reel) : 1;
+      const fall = released;
+      endY = Math.max(-0.4, (tip.y - 1.6) * rise - fall * (tip.y + 1));
+      fish.position.set(tip.x + 0.2, endY - 0.05, tip.z + 0.2);
+      fish.rotation.z = Math.sin(time * 6) * 0.35 * (1 - fall); fish.rotation.y = time * 1.5;
+      if (fall > 0.6) fish.visible = false;
+    }
+    pos.setXYZ(0, tip.x, tip.y, tip.z); pos.setXYZ(1, tip.x + 0.2, endY, tip.z + 0.2); pos.needsUpdate = true;
 
     // water + reflections
     const w = water.uniforms;
@@ -310,7 +380,7 @@ export function buildScene(core, stage) {
     tmp.set(sunDir.x, 0, sunDir.z).normalize().multiplyScalar(260).add(camera.position).setY(0);
     setReflection(w, 1, camera, tmp, p.sunCol, 0.45 * u.uSunInt.value, 0.62, 0.03);
     boatLamp.getWorldPosition(lampWorld).setY(0);
-    setReflection(w, 2, camera, lampWorld, boatLampMat.userData.base, 0.5 * p.lantern, 0.16 * (1 - c), 0.006);
+    setReflection(w, 2, camera, lampWorld, boatLampMat.userData.base, 0.5 * p.lantern * lit, 0.16 * (1 - c), 0.006);
     setReflection(w, 3, camera, tmp.set(lampX, 0, lampZ), lampMat.userData.base, 0.4 * p.lantern, 0.2 * (1 - c), 0.005);
 
     keyRGB.copy(p.keyColour).convertLinearToSRGB();
@@ -325,3 +395,4 @@ export function buildScene(core, stage) {
 
 const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const easeInOut = t => t * t * (3 - 2 * t);
+const seg = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
