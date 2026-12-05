@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1330">
+<title>Inner Tune — look test</title>
+<link rel="stylesheet" href="css/main.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.min.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="world"></canvas>
+<canvas id="keys"></canvas>
+<div id="panel" class="panel folded">
+  <div class="row head"><span class="brand">Inner Tune</span><span class="sub">look test · Moonlight lake</span><button id="fold" aria-label="Show panel">+</button></div>
+  <div class="body">
+    <div class="row"><label for="tod">Time</label><input id="tod" type="range" min="0" max="1000" value="0"><span id="todLabel" class="val">dusk</span></div>
+    <div class="row btns">
+      <button id="auto" class="on">Auto</button>
+      <button id="keysBtn" class="on">Keys</button>
+      <button id="wellBtn" class="on">Dark centre</button>
+      <button id="fxBtn" class="on">Glow</button>
+    </div>
+    <div class="row small"><span id="fps">– fps</span></div>
+  </div>
+</div>
+<div id="rotate" class="overlay"><p>Turn your phone sideways</p></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
