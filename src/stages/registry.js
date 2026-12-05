@@ -1,11 +1,15 @@
-// The list of stages. Adding a stage = add a folder with stage.js + scene.js, then one entry here.
+// The list of stages. Adding a stage = add a folder with stage.js + scene.js + chart.js, then one entry here.
 export const STAGES = [
   {
     id: 'moonlight-lake',
-    load: async () => ({
-      stage: (await import('./moonlight-lake/stage.js')).default,
-      buildScene: (await import('./moonlight-lake/scene.js')).buildScene,
-    }),
+    load: async () => {
+      const [stage, scene, chart] = await Promise.all([
+        import('./moonlight-lake/stage.js'),
+        import('./moonlight-lake/scene.js'),
+        import('./moonlight-lake/chart.js'),
+      ]);
+      return { stage: stage.default, buildScene: scene.buildScene, chart: chart.default };
+    },
   },
 ];
 

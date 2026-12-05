@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b1330">
-<title>Inner Tune — look test</title>
+<title>Inner Tune — Moonlight Lake</title>
+<link rel="preload" href="fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/main.css">
 <script type="importmap">
 {
@@ -20,18 +21,19 @@
 <canvas id="world"></canvas>
 <canvas id="keys"></canvas>
 <div id="panel" class="panel folded">
-  <div class="row head"><span class="brand">Inner Tune</span><span class="sub">look test · Moonlight lake</span><button id="fold" aria-label="Show panel">+</button></div>
+  <div class="row head"><span class="brand">Inner Tune</span><span class="sub">play test · Moonlight Lake</span><button id="fold" aria-label="Show panel">+</button></div>
   <div class="body">
-    <div class="row"><label for="tod">Time</label><input id="tod" type="range" min="0" max="1000" value="0"><span id="todLabel" class="val">dusk</span></div>
+    <div class="row"><label for="tod">Story</label><input id="tod" type="range" min="0" max="1000" value="0"><span id="todLabel" class="val">bar 1</span></div>
     <div class="row btns">
-      <button id="auto" class="on">Auto</button>
+      <button id="follow" class="on">Follow song</button>
+      <button id="restart">Restart</button>
       <button id="keysBtn" class="on">Keys</button>
-      <button id="wellBtn" class="on">Dark centre</button>
       <button id="fxBtn" class="on">Glow</button>
     </div>
     <div class="row small"><span id="fps">– fps</span></div>
   </div>
 </div>
+<div id="bubble" class="bubble" aria-live="polite"></div>
 <div id="rotate" class="overlay"><p>Turn your phone sideways</p></div>
 <script type="module" src="src/main.js"></script>
 </body>

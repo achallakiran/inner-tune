@@ -16,9 +16,9 @@ export function unlockAudio() {
   if (ctx.state !== 'running') ctx.resume();
 }
 
-export function playNote(midi, vel = 0.22, dur = 2.6) {
+export function playNote(midi, vel = 0.22, dur = 2.6, delay = 0) {
   if (!ctx) return;
-  const n = ctx.currentTime, f = 440 * Math.pow(2, (midi - 69) / 12);
+  const n = ctx.currentTime + delay, f = 440 * Math.pow(2, (midi - 69) / 12);
   const out = ctx.createGain(), lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
   lp.frequency.setValueAtTime(Math.min(9000, f * 9), n);
