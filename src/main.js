@@ -1,14 +1,14 @@
-// Look-test entry point: loads one stage, runs its lighting timeline, and overlays the key preview.
+// Look-test entry point: loads one stage, runs its lighting timeline, and overlays playable keys.
 // The intro, title screen, stage cards and real play grid come in the next step.
 import { createRenderer } from './core/renderer.js';
 import { loadStage } from './stages/registry.js';
-import { createKeysPreview } from './ui/keysPreview.js';
+import { createKeysPreview, chartToSequence } from './ui/keysPreview.js';
 
 const $ = id => document.getElementById(id);
 const core = createRenderer($('world'));
 const { stage, buildScene } = await loadStage(new URLSearchParams(location.search).get('stage') ?? 'moonlight-lake');
 const world = buildScene(core, stage);
-const keys = createKeysPreview($('keys'), { colour: stage.keys.colour, pattern: stage.previewPattern });
+const keys = createKeysPreview($('keys'), { colour: stage.keys.colour, sequence: chartToSequence(stage.chart) });
 
 const ui = { auto: true, tod: 0, dir: 1 };
 const AUTO_SECONDS = 45;

@@ -40,6 +40,12 @@ export default {
   sunAzimuth: 0.18,   // radians, 0 = straight ahead
   moonAzimuth: -0.2,
 
-  // Look-test key pattern (grid cells 0-8): three-note groups that move row as the chord changes
-  previewPattern: [0, 1, 2, 0, 1, 2, 3, 4, 5, 3, 4, 5, 6, 7, 8, 6, 7, 8, 3, 4, 5, 0, 1, 2],
+  // Opening of the 1st movement: [bass MIDI or null, repeats, [low, mid, high] of the three-note group].
+  // A new chord moves the group to the next row of the grid.
+  chart: [
+    [37, 4, [56, 61, 64]], [35, 4, [56, 61, 64]],
+    [33, 2, [57, 61, 64]], [30, 2, [57, 62, 66]],
+    [32, 1, [56, 60, 66]], [null, 1, [56, 61, 64]], [null, 1, [56, 61, 63]], [null, 1, [54, 60, 63]],
+    [37, 4, [52, 56, 61]],
+  ],
 };

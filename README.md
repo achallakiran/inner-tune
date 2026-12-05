@@ -8,11 +8,11 @@ with the music. Stop playing and the world stops — and its character lets you 
 
 ## Current step: look test — Moonlight Lake
 
-No gameplay yet. This build exists to lock the art direction of the first stage:
+No full gameplay yet. This build exists to lock the art direction of the first stage:
 minimal chunky voxels, light and atmosphere doing the work, a dark open centre for the keys.
 
 - **Time** slider: dusk → night → moonlight (the lighting story of the stage). **Auto** plays it slowly.
-- **Keys** / **Dark centre**: preview of the borderless, feathered key glow and the darkened play area.
+- **Keys**: tap the brightest key to play the opening of the Moonlight Sonata (fainter keys = what comes next). **Dark centre**: the darkened play area.
 - **Glow**: soft bloom on/off (performance check for older iPhones).
 - URL options: `?t=0.5` fixes the time, `?nokeys` hides the key preview.
 
