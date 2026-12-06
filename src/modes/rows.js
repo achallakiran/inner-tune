@@ -10,7 +10,7 @@ export const createRowsMode = ({ id, label, makeWorld }) => ({
   id, label,
   create({ level, song, params, els, seed = 7, onFinish }) {
     const chart = songToChart(song);
-    const ROWOPTS = n => ({ lanes: n, seed, bars: level.bars, hard: level.hard });
+    const ROWOPTS = n => ({ lanes: n, seed, bars: level.bars, hard: (params.get('skin') ?? level.skin) === 'bangalore' && id === 'stage' ? [.72, .85] : level.hard });   // Bangalore: mostly traffic, fewer potholes
     let scoring = params.get('mode') === 'time' ? 'time' : 'points', started = false, paused = false, pausedAt = 0;
     let run = null, lanes = 0, dbgRows = [];
 
@@ -21,7 +21,8 @@ export const createRowsMode = ({ id, label, makeWorld }) => ({
     function shape() {
       const W = innerWidth, H = innerHeight, portrait = H > W;
       const war = id === 'stage' && ['war', 'santa'].includes(params.get('skin') ?? level.skin);   // tank and Santa: 3 white keys steer, 2 black keys fire or drop gifts
-      const n = war ? 5 : +params.get('lanes') || (portrait ? 3 : 5);
+      const bang = id === 'stage' && (params.get('skin') ?? level.skin) === 'bangalore';   // Bangalore: 3 lanes, white keys only
+      const n = war ? 5 : bang ? 3 : +params.get('lanes') || (portrait ? 3 : 5);
       const KH = portrait ? Math.round(H * .24) : Math.min(130, Math.max(80, Math.round(H * .25)));
       const LW = portrait ? W : Math.min(W * .62, 640);
       return { W, H, KH, LW, n, war };

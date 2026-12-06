@@ -122,3 +122,8 @@ Ballet and Clown stages (code and their tests) moved to `_backup/modes` and `_ba
 - `lane.html?game=stage&skin=santa&level=jinglebells&go=1` (chip "Santa" under Stage). Same five-lane read as Tank: 3 white keys fly the sleigh across three lanes (clouds, storms, balloons in the others), 2 black keys drop a gift into the chimney of the house on that flank. A miss: fly into the obstacle, or the house throws a lump of coal at the sleigh.
 - Sleigh flies high over the village among voxel clouds, with a big moon on the horizon ahead, stars and snowflakes. Night village, Santa and four reindeer (Rudolph leads), confetti and gold ring when a gift lands, the house lights up when delivered.
 - TODO: real-phone FPS (about 179k triangles headless); Santa waving; Christmas songs tuned so black-key (gift) steps are not too frequent.
+
+## Bangalore skin
+- `lane.html?game=stage&skin=bangalore&level=moonlight&go=1` (chip "Bangalore" under Stage). Three lanes, white keys only. Traffic (autos, cars, bikes with delivery bags, water tankers, many colours) fills the other lanes; fewer potholes and muddy puddles (hard share forced to 72-85%). Wrong lane: bump into a vehicle (thrown back to the clear lane) or splash through a puddle (small penalty).
+- Rain streaks, wet road sheen, towers, shopfronts, trees, umbrellas, hoardings, elevated metro with a train, and a small see-through underpass with a PANATHUR UNDERPASS sign (camera dips as you pass).
+- Next: Italy rain-walk silhouette scene in a Japanese ink-wash look (umbrella man, puddles). TODO: real-phone FPS (about 199k triangles, 87 draw calls headless; trim towers if slow).
