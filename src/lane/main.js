@@ -59,6 +59,7 @@ function finish() {
   $('end').style.display = 'flex';
 }
 
+if (level.film) document.body.classList.add('film');
 $('lvTitle').textContent = level.title; $('lvPiece').textContent = `${level.piece} · ${level.composer}`; $('lvBlurb').textContent = level.blurb;
 $('levels').innerHTML = LEVELS.map(l => `<a class="chip${l.id === level.id ? ' on' : ''}" href="?level=${l.id}">${l.title}</a>`).join('');
 function setMode(m) { mode = m; $('mPoints').classList.toggle('on', m === 'points'); $('mTime').classList.toggle('on', m === 'time'); }

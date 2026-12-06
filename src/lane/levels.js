@@ -13,6 +13,12 @@ export const LEVELS = [
     palette: 'night', bars: [[1, 4], [42, 69]], hard: [0.1, 0.3], carColor: '#e8722a',
     load: () => import('../stages/moonlight-lake/chart.js'),
   },
+  {
+    id: 'entertainer', title: 'The Entertainer', piece: 'The Entertainer (1902)', composer: 'Scott Joplin',
+    blurb: 'A jaunty ragtime romp down an old English lane, in flickering black and white.',
+    palette: 'silent', film: true, bars: null, hard: [0.15, 0.5], carColor: '#2c2c2c',
+    load: () => import('../stages/entertainer/chart.js'),
+  },
   // 'imagine' (a chord-only arrangement) is parked: it needs a music layer that turns chords into melody and rhythm.
 ];
 export const levelById = id => LEVELS.find(l => l.id === id) ?? LEVELS[0];

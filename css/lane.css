@@ -22,3 +22,17 @@ button.on { background: #4df08a; color: #05241a; border-color: #4df08a; }
 a.chip { font-size: 10px; color: #fff; text-decoration: none; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.35); border-radius: 8px; padding: 10px 14px; }
 a.chip.on { background: #ffd34d; color: #231b00; border-color: #ffd34d; }
 #lvTitle { font-size: 14px; color: #ffd34d; }
+
+/* silent-film look: greyscale + grain, vignette, flicker, scratches (levels with film:true) */
+#film { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+body.film #film { display: block; }
+body.film #world { filter: grayscale(1) contrast(1.12) brightness(.98); animation: flick .13s steps(2) infinite; }
+#film i { position: absolute; inset: 0; }
+#film .vig { background: radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(0,0,0,.55) 100%); }
+#film .grain { opacity: .22; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .9 .9 .9 0 -.9'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>"); animation: grainmove .35s steps(4) infinite; }
+#film .scr { left: 0; right: auto; width: 2px; background: rgba(255,255,255,.55); opacity: 0; }
+#film .s1 { animation: scratch 2.3s steps(1) infinite; }
+#film .s2 { animation: scratch 3.7s steps(1) .9s infinite; width: 1px; }
+@keyframes flick { 0% { opacity: 1 } 50% { opacity: .93 } 100% { opacity: .98 } }
+@keyframes grainmove { 0% { transform: translate(0,0) } 25% { transform: translate(-30px,18px) } 50% { transform: translate(22px,-26px) } 75% { transform: translate(-12px,-8px) } 100% { transform: translate(0,0) } }
+@keyframes scratch { 0%,72% { opacity: 0 } 73% { opacity: .8; left: 23% } 80% { opacity: .6; left: 23% } 81% { opacity: 0 } 88% { opacity: .7; left: 71% } 92%,100% { opacity: 0 } }
