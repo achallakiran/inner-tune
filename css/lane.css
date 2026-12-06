@@ -94,3 +94,6 @@ body.look-dream #film::after { content: ''; position: absolute; inset: 0; backgr
 body.nofx #film { display: none !important; }
 body.nofx #world { filter: none !important; animation: none !important; }
 #fpsMeter { display: none; position: fixed; left: 50%; bottom: 4px; transform: translateX(-50%); z-index: 20; font: 10px/1 'Press Start 2P', monospace; color: #7dff9b; background: rgba(0,0,0,.6); padding: 4px 6px; border-radius: 4px; pointer-events: none; }
+
+.build { align-self: center; margin-top: 4px; font-family: var(--comic); font-size: 13px; letter-spacing: .5px; color: #7a6a4a; opacity: .85; text-transform: uppercase; }
+#start .build { color: #ffd34d; opacity: .9; text-shadow: 1px 1px 0 #000; }

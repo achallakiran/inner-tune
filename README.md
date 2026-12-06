@@ -100,3 +100,6 @@ Pause menu, Effects row: Sharp (full pixel ratio), Weather, Film/Glow, FPS meter
 
 ## Song model
 `src/engine/song.js`: `toSong(chart)`, `songToChart(song)`, `validateSong`, `loadSong(level)`. Old chart files load through the adapter; the golden test proves courses are unchanged.
+
+## Which build am I playing?
+The start card and pause menu end with a "Build: ..." line (label and IST time). `node tools/stamp.mjs "label"` updates it; run it before each push.

@@ -8,6 +8,7 @@ import { unlockAudio } from '../core/audio.js';
 import { loadSong } from '../engine/song.js';
 import { getMode } from '../engine/registry.js';
 import '../modes/index.js';
+import { BUILD } from '../version.js';
 import { createPerf, FEATURES } from '../lane/perf.js';
 
 const params = new URLSearchParams(location.search), $ = id => document.getElementById(id);
@@ -35,6 +36,7 @@ function applyFx(f = perf.state) {
 }
 mkWeather();
 
+for (const sel of ['#start', '#pause .card']) { const d = document.createElement('div'); d.className = 'build'; d.textContent = `Build: ${BUILD.label} · ${BUILD.when} IST`; document.querySelector(sel)?.appendChild(d); }
 if (level.film) document.body.classList.add('film');
 if (level.look) document.body.classList.add('look-' + level.look);
 $('lvTitle').textContent = level.title; $('lvPiece').textContent = `${level.piece} · ${level.composer}`; $('lvBlurb').textContent = level.blurb;
