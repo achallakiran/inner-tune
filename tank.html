@@ -92,7 +92,7 @@ let flash = 0, shake = 0;
 function boom(pos, size = 1, ground = false) {
   const n = Math.round(34 * size);
   for (let i = 0; i < n; i++) { const [dx, dy, dz] = rv(), sp = (3 + R() * 9) * size; emit({ x: pos.x, y: pos.y, z: pos.z, vx: dx * sp, vy: dy * sp + 1.5, vz: dz * sp, drag: 2.2, T: .5 + R() * .7, s0: (.6 + R() * .9) * size, s1: .15 * size, c0: HOT[Math.floor(R() * 4)], c1: EMBER }); }
-  for (let i = 0; i < Math.round(7 * size); i++) { const [dx, , dz] = rv(); emit({ x: pos.x + dx * size, y: pos.y + R() * size, z: pos.z + dz * size, vx: dx * 1.6, vy: 1.5 + R() * 3, vz: dz * 1.6, drag: .5, T: 2.2 + R() * 1.6, s0: (.6 + R() * .6) * size, s1: (1.3 + R() * .9) * size, c0: SMOKE0, c1: SMOKE1 }); }
+  for (let i = 0; i < Math.round(7 * Math.min(size, 1.6)); i++) { const [dx, , dz] = rv(); emit({ x: pos.x + dx * size, y: pos.y + R() * size, z: pos.z + dz * size, vx: dx * 1.6, vy: 1.5 + R() * 3, vz: dz * 1.6, drag: .5, T: 2.2 + R() * 1.6, s0: (.6 + R() * .6) * Math.min(size, 1.4), s1: (1.3 + R() * .9) * Math.min(size, 1.4), c0: SMOKE0, c1: SMOKE1 }); }
   for (let i = 0; i < Math.round(16 * size); i++) { const [dx, dy, dz] = rv(), sp = 6 + R() * 10; emit({ x: pos.x, y: pos.y, z: pos.z, vx: dx * sp, vy: Math.abs(dy) * sp + 4, vz: dz * sp, g: 26, T: 1.4 + R() * .8, s0: .25 + R() * .3, s1: .2, c0: DEB[Math.floor(R() * 4)], c1: DEB[Math.floor(R() * 4)], bounce: true, shrink: false }); }
   if (ground || pos.y < 4) { const m = ringPool.pop() ?? mkRing(); m.visible = true; m.position.set(pos.x, .08, pos.z); fx.push({ m, t: 0, T: .75, r0: .6, r1: 9 * size, o0: .9, ring: true }); }
   else { const m = bubblePool.pop() ?? mkBubble(); m.visible = true; m.position.copy(pos); fx.push({ m, t: 0, T: .45, r0: .5, r1: 6.5 * size, o0: .55, ring: false }); }

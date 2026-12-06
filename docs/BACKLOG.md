@@ -94,3 +94,10 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 - Effects: voxel fireball, ground shock ring or air shock bubble, debris with bounce, smoke, muzzle flash, point-light flash, camera shake. All particles are one instanced mesh.
 - Chips: Auto play, Look-ahead 3/5, Wrong keys (auto player sometimes presses the wrong lane). 40 draw calls, about 96k triangles.
 - Next: tank skin and world for the stage mode (rows: correct lane = next missile), hide the Ballet chip.
+
+## War track preview (Session 8b): the tank as a vehicle
+- `war.html`: tank as one of the vehicles on a war track, same one-key-one-step rule. Two kinds of step from the song: a move step (white keys = 3 lanes, one clear lane, barriers, wrecks and mines in the others) and a fire step (black keys = chords; left or right key swings the one turret to that flank and fires at the enemy tank or helicopter waiting there).
+- Right black key on a fire step destroys the enemy; a wrong key (or driving past) lets the enemy fire a missile at the tank. Wrong lane on a move step crashes into the obstacle (kicked away, smoke).
+- One step per press: the world and the track texture ease forward one row; nothing scrolls on its own. Next 3 (or 5) steps carry cyan brackets (enemy on a flank, or the clear lane).
+- Open for the game mode: chord steps always their own steps (never a lane move and a shot on the same step); real chord events from `song.events[].bass` decide the fire steps instead of the seeded 32 percent.
+- 33-35 draw calls, about 110k triangles. Real-phone FPS unmeasured.
