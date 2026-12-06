@@ -74,7 +74,7 @@ export function createLaneWorld(canvas, { palette = 'forest', bend = -1, carColo
   function fitCamera() {
     const { W, H, KH, LWpx } = S.fit, RH = H - KH, portrait = H > W;
     Object.assign(S.fit, { camH: portrait ? 8.8 : 5.4, camZ: portrait ? 15 : 24, lookZ: portrait ? -24 : -60 });
-    S.row = portrait ? 7 : 5;
+    S.row = portrait ? 12 : 10;
     camera.aspect = W / RH; camera.clearViewOffset();
     camera.position.set(0, S.fit.camH, S.fit.camZ); camera.lookAt(0, 1, S.fit.lookZ); camera.updateMatrixWorld(true);
     const proj = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * RH]; };

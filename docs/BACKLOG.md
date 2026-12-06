@@ -65,3 +65,6 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 - The loop holds 2 balls at the start and grows with how busy each bar is, up to 6 (`rampCaps`, deterministic). A full loop releases the oldest ball backwards; that is not a miss. A miss is only a wrong key: the ball hits the floor and every ball in his hands drops and bounces away.
 - Max balls chip (2/4/6, default 6) caps the ramp; coloured landing rings on the floor show where the next two balls land (no number badges on the keys).
 - Draw calls about 30. Tests: juggle (29 of 61 songs reach 6 balls), lane, physics, golden, all-levels pass. Real-phone FPS still unmeasured.
+
+## Row spacing (road and space)
+- Row length 7/5 -> 12/10 (portrait/landscape): about two car lengths of clear road between hazard rows, so the car changes lane in open space instead of through hazards.
