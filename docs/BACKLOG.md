@@ -68,3 +68,6 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 
 ## Row spacing (road and space)
 - Row length 7/5 -> 12/10 (portrait/landscape): about two car lengths of clear road between hazard rows, so the car changes lane in open space instead of through hazards.
+
+## Ballet preview (before Session 6)
+- `ballet.html`: standalone preview of the voxel ballerina (`src/modes/ballet/dancer.js`): articulated voxel rig, 8 moves (Port de bras, Arabesque, Pirouette, Plie and releve, Grand jete, Attitude, Developpe, Reverence), a stumbled version of each for wrong keys with an angry face, NPC dancers, theatre stage. Not wired into the game yet.
