@@ -46,7 +46,7 @@ export function pothole(k, x, z) {
 
 export function puddle(k, x, z) {
   const rot = k.rr(-.25, .25), rc = k.rc, lerpC = k.lerpC, night = k.paletteName === 'night', P = k.P;
-  const deep = lerpC('#1d5f99', P.sky[0], .15).multiplyScalar(night ? .6 : 1), mid = lerpC('#62baf0', P.sky[1], .15).multiplyScalar(night ? .7 : 1), lite = lerpC('#ffffff', P.sky[2], .2).multiplyScalar(night ? .8 : 1);
+  const deep = lerpC('#1d5f99', P.sky[0], .15).multiplyScalar(night ? .5 : 1), mid = lerpC('#62baf0', P.sky[1], .15).multiplyScalar(night ? .45 : 1), lite = lerpC('#ffffff', P.sky[2], .2).multiplyScalar(night ? .55 : 1);
   ragMesh(k, x, z, 1.12, 2.15, [{ s: 1.2, c: rc(.6) }, { s: 1.1, c: rc(.5) }], .02, { rot, po: 1 });               // wet road around it
   ragMesh(k, x, z, 1.0, 1.95, [{ s: 1, c: rc(1.4) }, { s: .95, c: rc(1.2) }], .03, { rot, po: 2 });                  // crumbled rim
   ragMesh(k, x, z, .94, 1.85, [{ s: 1, c: deep }, { s: .8, c: mid }, { s: .5, c: lerpC(mid, lite, .5), off: [-.1, -.35] }, { s: .02, c: lite, off: [-.16, -.5] }], .045, { rot, po: 3, lit: false });   // the water, with the sky in it
@@ -69,7 +69,7 @@ export function mud(k, x, z) {
 }
 
 export function sand(k, x, z) {
-  const sc = k.paletteName === 'forest' ? '#d8c488' : '#e6bf86';
+  const sc = k.paletteName === 'night' ? '#6f6a64' : k.paletteName === 'forest' ? '#d8c488' : '#e6bf86';
   ragMesh(k, x, z, 1.45, 2.2, [{ s: 1.1, c: k.lerpC(k.P.road, sc, .4) }, { s: .95, c: sc }, { s: .5, c: k.lerpC(sc, '#fff3cf', .4), off: [.2, -.3] }, { s: .02, c: k.lerpC(sc, '#fff3cf', .55) }], .03, { rot: k.rr(-.3, .3), po: 2 });
   for (let i = 0; i < 22; i++) { const b = new k.THREE.Mesh(new k.THREE.BoxGeometry(.13, .1, .13), k.mat(['#f0d29a', '#e2bb7c', '#f6e0b0'][i % 3])); k.add(b, x + k.rr(-1.4, 1.4), .02, z + k.rr(-2, 2), k.rnd() * 3); }
 }

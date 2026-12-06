@@ -42,15 +42,16 @@ export function laneOf(midi, edges) {
 /**
  * chart: the stage chart ({ steps: [{ m, gap, bar, a }] }).
  * Returns one row per step: { clear, haz: [kind|null per lane], step, bar }.
- * Hazards are seeded, so the same song always lays out the same road; the share of hard tiles grows over the song.
+ * bars: optional [from, to] bar ranges (a shorter cut of the song). hard: [start, end] share of hard tiles, growing over the song.
+ * Hazards are seeded, so the same song always lays out the same road.
  */
-export function buildRows(chart, { lanes = 3, seed = 7 } = {}) {
-  const steps = chart.steps.filter(s => s.m);
+export function buildRows(chart, { lanes = 3, seed = 7, bars = null, hard = [0.3, 0.6] } = {}) {
+  const steps = chart.steps.filter(s => s.m && (!bars || bars.some(([a, b]) => s.bar >= a && s.bar <= b)));
   const edges = laneEdges(steps.map(s => s.m), lanes);
   return steps.map((step, i) => {
     const rnd = mulberry32(seed * 7919 + i * 104729);
     const clear = laneOf(step.m, edges);
-    const hardShare = 0.3 + 0.3 * (i / Math.max(1, steps.length - 1));
+    const hardShare = hard[0] + (hard[1] - hard[0]) * (i / Math.max(1, steps.length - 1));
     const haz = [];
     for (let l = 0; l < lanes; l++) {
       if (l === clear) { haz.push(null); continue; }

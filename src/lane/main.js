@@ -1,6 +1,6 @@
 // Lane Drive play test: the road, the car and a piano under it. Press the green key; every press moves the road one step.
-// URL options: ?pal=forest|desert|night  ?lanes=3|5 (default: 3 portrait, 5 landscape)  ?mode=points|time  ?bend=0 (straight road)
-import chart from '../stages/night-drive/chart.js';
+// URL options: ?level=night-drive|moonlight  ?pal=forest|desert|night (overrides the level's look)  ?lanes=3|5 (default: 3 portrait, 5 landscape)  ?mode=points|time  ?bend=0 (straight road)
+import { LEVELS, levelById } from './levels.js';
 import { unlockAudio, playNote } from '../core/audio.js';
 import { buildRows, createRun } from './engine.js';
 import { createLaneWorld } from './world/world.js';
@@ -8,10 +8,11 @@ import { createPiano } from './ui/piano.js';
 import { createHud } from './ui/hud.js';
 
 const params = new URLSearchParams(location.search), $ = id => document.getElementById(id);
-const SEED = 7;
+const SEED = 7, level = levelById(params.get('level')), chart = (await level.load()).default;
+const ROWOPTS = n => ({ lanes: n, seed: SEED, bars: level.bars, hard: level.hard });
 let mode = params.get('mode') === 'time' ? 'time' : 'points', started = false;
 
-const world = createLaneWorld($('world'), { palette: params.get('pal') ?? 'forest', bend: +(params.get('bend') ?? -1), seed: SEED });
+const world = createLaneWorld($('world'), { palette: params.get('pal') ?? level.palette, carColor: level.carColor, bend: +(params.get('bend') ?? -1), seed: SEED });
 const hud = createHud($('hud'));
 let run = null, lanes = 0;
 
@@ -25,7 +26,7 @@ function shape() {
 
 function rebuild(first = false) {
   const { W, H, KH, LW, n } = shape();
-  const rows = buildRows(chart, { lanes: n, seed: SEED });
+  const rows = buildRows(chart, ROWOPTS(n));
   if (!run) run = createRun(rows, { mode });
   else run.setRows(rows);
   if (n !== lanes || first) { lanes = n; world.setRows(rows, n); world.setCarLane(run.state.carLane ?? Math.floor(n / 2)); }
@@ -60,9 +61,11 @@ function finish() {
   $('end').style.display = 'flex';
 }
 
+$('lvTitle').textContent = level.title; $('lvPiece').textContent = `${level.piece} · ${level.composer}`; $('lvBlurb').textContent = level.blurb;
+$('levels').innerHTML = LEVELS.map(l => `<a class="chip${l.id === level.id ? ' on' : ''}" href="?level=${l.id}">${l.title}</a>`).join('');
 function setMode(m) { mode = m; $('mPoints').classList.toggle('on', m === 'points'); $('mTime').classList.toggle('on', m === 'time'); }
 $('mPoints').onclick = () => setMode('points'); $('mTime').onclick = () => setMode('time'); setMode(mode);
-$('go').onclick = () => { unlockAudio(); started = true; run = createRun(buildRows(chart, { lanes, seed: SEED }), { mode }); rebuild(); $('start').style.display = 'none'; };
+$('go').onclick = () => { unlockAudio(); started = true; run = createRun(buildRows(chart, ROWOPTS(lanes)), { mode }); rebuild(); $('start').style.display = 'none'; };
 $('again').onclick = () => { run.reset(); world.setCarLane(Math.floor(lanes / 2)); rebuild(); $('end').style.display = 'none'; };
 if (params.has('go')) { setTimeout(() => $('go').click(), 0); }
 

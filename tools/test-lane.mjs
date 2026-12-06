@@ -1,6 +1,7 @@
 // Headless test of the Lane Drive rules. Run: node tools/test-lane.mjs
 import assert from 'node:assert/strict';
 import chart from '../src/stages/night-drive/chart.js';
+import moon from '../src/stages/moonlight-lake/chart.js';
 import { buildRows, createRun, HARD, SOFT, laneEdges, laneOf } from '../src/lane/engine.js';
 
 for (const lanes of [3, 5]) {
@@ -70,5 +71,15 @@ for (const lanes of [3, 5]) {
 {
   const e = laneEdges([40, 50, 60, 70, 80, 90], 3);
   assert.equal(laneOf(40, e), 0); assert.equal(laneOf(60, e), 1); assert.equal(laneOf(90, e), 2);
+}
+// Level 2: the first movement cut (bars 1-4 and 42-69), gentler road
+{
+  const rows = buildRows(moon, { lanes: 3, bars: [[1, 4], [42, 69]], hard: [0.1, 0.3] });
+  assert.ok(rows.length > 300 && rows.length < 400, `rows ${rows.length}`);
+  assert.ok(rows.every(r => r.bar <= 4 || r.bar >= 42));
+  const hs = rs => { let h = 0, n = 0; rs.forEach(r => r.haz.forEach(k => { if (k) { n++; if (HARD.includes(k)) h++; } })); return h / n; };
+  assert.ok(hs(rows) < 0.3, `gentle: ${hs(rows)}`);
+  const use = [0, 0, 0]; rows.forEach(r => use[r.clear]++);
+  use.forEach(n => assert.ok(n > rows.length / 3 * 0.6, `lane use ${use}`));
 }
 console.log('lane engine: all tests passed');

@@ -18,3 +18,7 @@ html, body { height: 100%; overflow: hidden; background: #05070f; color: #fff; f
 h1 { font-size: 18px; line-height: 1.5; } p { font-size: 9px; line-height: 1.9; opacity: .8; max-width: 420px; }
 .chips { display: flex; gap: 10px; } button { font: inherit; font-size: 10px; color: #fff; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.35); border-radius: 8px; padding: 10px 14px; }
 button.on { background: #4df08a; color: #05241a; border-color: #4df08a; }
+
+a.chip { font-size: 10px; color: #fff; text-decoration: none; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.35); border-radius: 8px; padding: 10px 14px; }
+a.chip.on { background: #ffd34d; color: #231b00; border-color: #ffd34d; }
+#lvTitle { font-size: 14px; color: #ffd34d; }

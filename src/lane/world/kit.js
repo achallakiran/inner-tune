@@ -7,7 +7,7 @@ export const LANEW = 3.2;
 export const PALETTES = {
   forest: { sky: ['#4f9a98', '#cfe08a', '#ffeaa8'], fog: '#e8e49a', ground: ['#7aa530', '#8fbb3c', '#5f8f2c'], shoulder: '#8a7a52', road: '#c9a46a', rock: ['#9aa090', '#b3b8a6', '#7e8576'], sun: '#fff7d0', sunDir: [26, 18, -60], amb: '#fff1c4', ambI: 1.0, sunI: 2.1, sunCol: '#ffe7a8', line: '#fff5d6', shade: '#2f5d2a', hills: '#8fb27a', mud: ['#5a4326', '#7a5b34'] },
   desert: { sky: ['#d9694a', '#f4a060', '#ffe0a8'], fog: '#f0b283', ground: ['#d9783a', '#c8672f', '#e48a47'], shoulder: '#c8672f', road: '#47434f', rock: ['#c9824e', '#b46f3f', '#d89a66'], sun: '#fff1cf', sunDir: [-30, 16, -60], amb: '#ffd2a6', ambI: .9, sunI: 2.3, sunCol: '#ffcf9a', line: '#ffffff', shade: '#7a3b2a', hills: '#d68a5e', mud: ['#4d3a2a', '#6b5239'] },
-  night: { sky: ['#070b24', '#2a3470', '#6b78c8'], fog: '#26307a', ground: ['#14302a', '#1b3d33', '#102822'], shoulder: '#1b3d33', road: '#2b3152', rock: ['#59608a', '#4a5078', '#6b739c'], sun: '#e4eaff', sunDir: [24, 30, -70], amb: '#7f8fe0', ambI: .7, sunI: 1.2, sunCol: '#aebde6', line: '#aab4e6', shade: '#0a1020', hills: '#2c3780', mud: ['#2a2a3a', '#3a3a52'] },
+  night: { sky: ['#070b24', '#2a3470', '#6b78c8'], fog: '#26307a', ground: ['#14302a', '#1b3d33', '#102822'], shoulder: '#1b3d33', road: '#2b3152', rock: ['#59608a', '#4a5078', '#6b739c'], sun: '#e4eaff', sunDir: [24, 30, -70], amb: '#9fb0f0', ambI: 1.5, sunI: 2.0, sunCol: '#b9c8f2', line: '#aab4e6', shade: '#0a1020', hills: '#2c3780', mud: ['#2a2a3a', '#3a3a52'] },
 };
 
 export function mulberry32(a) {
