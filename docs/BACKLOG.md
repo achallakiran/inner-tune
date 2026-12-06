@@ -70,7 +70,7 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 - Row length 7/5 -> 12/10 (portrait/landscape): about two car lengths of clear road between hazard rows, so the car changes lane in open space instead of through hazards.
 
 ## Ballet preview (before Session 6)
-- `ballet.html`: standalone preview of the voxel ballerina (`src/modes/ballet/dancer.js`): articulated voxel rig, 8 moves (Port de bras, Arabesque, Pirouette, Plie and releve, Grand jete, Attitude, Developpe, Reverence), a stumbled version of each for wrong keys with an angry face, NPC dancers, theatre stage. Not wired into the game yet.
+- (removed page `ballet.html`, the code lives on in src): standalone preview of the voxel ballerina (`src/modes/ballet/dancer.js`): articulated voxel rig, 8 moves (Port de bras, Arabesque, Pirouette, Plie and releve, Grand jete, Attitude, Developpe, Reverence), a stumbled version of each for wrong keys with an angry face, NPC dancers, theatre stage. Not wired into the game yet.
 
 ## Session 6 result: ballet stage (first playable)
 - `?game=stage&skin=ballet` (or the Ballet chip in the Stage row): she faces the player on a theatre stage; the stage scrolls toward her one row per key press.
@@ -88,7 +88,7 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 - Draw calls about 70-76, triangles 25-34k. Real-phone FPS unmeasured; next step is a lower-detail NPC if it is slow.
 
 ## Tank stage preview (Session 8, before the game mode)
-- `tank.html`: real 3D preview, not in the game yet. Ruined voxel city (one merged mesh), searchlights, red-orange sky, voxel tank with a turret that swings to 5 lanes and a barrel raised 45 degrees, 3 white keys in front and 2 black keys behind (keys 1-5 on a keyboard).
+- (removed page `tank.html`, the code lives on in src): real 3D preview, not in the game yet. Ruined voxel city (one merged mesh), searchlights, red-orange sky, voxel tank with a turret that swings to 5 lanes and a barrel raised 45 degrees, 3 white keys in front and 2 black keys behind (keys 1-5 on a keyboard).
 - Step-based like the rest of the game: no timed stream. The next 3 (or 5) missiles wait in rank in the sky with cyan lock-on brackets; each key press is one step: it lobs a shell at the front missile and the others move up one rank. A new one flies in at the back.
 - Original (kept for the rule):  the right lane destroys it, a wrong lane is a miss and that missile rushes down onto the base.
 - Effects: voxel fireball, ground shock ring or air shock bubble, debris with bounce, smoke, muzzle flash, point-light flash, camera shake. All particles are one instanced mesh.
@@ -96,7 +96,7 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 - Next: tank skin and world for the stage mode (rows: correct lane = next missile), hide the Ballet chip.
 
 ## War track preview (Session 8b): the tank as a vehicle
-- `war.html`: tank as one of the vehicles on a war track, same one-key-one-step rule. Two kinds of step from the song: a move step (white keys = 3 lanes, one clear lane, barriers, wrecks and mines in the others) and a fire step (black keys = chords; left or right key swings the one turret to that flank and fires at the enemy tank or helicopter waiting there).
+- (removed page `war.html`, the code lives on in src): tank as one of the vehicles on a war track, same one-key-one-step rule. Two kinds of step from the song: a move step (white keys = 3 lanes, one clear lane, barriers, wrecks and mines in the others) and a fire step (black keys = chords; left or right key swings the one turret to that flank and fires at the enemy tank or helicopter waiting there).
 - Right black key on a fire step destroys the enemy; a wrong key (or driving past) lets the enemy fire a missile at the tank. Wrong lane on a move step crashes into the obstacle (kicked away, smoke).
 - One step per press: the world and the track texture ease forward one row; nothing scrolls on its own. Next 3 (or 5) steps carry cyan brackets (enemy on a flank, or the clear lane).
 - Open for the game mode: chord steps always their own steps (never a lane move and a shot on the same step); real chord events from `song.events[].bass` decide the fire steps instead of the seeded 32 percent.

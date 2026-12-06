@@ -106,4 +106,4 @@ The start card and pause menu end with a "Build: ..." line (label and IST time).
 
 ## Stage mode and skins
 `?game=stage&skin=space` (or pause menu, Stage row). A skin is `registerSkin({id, label, weather?, build(THREE, ctx)})` in `src/skins/`; see `src/skins/space.js`. Browser checks live in `tools/browser/`.
-- Tank war track: `lane.html?game=stage&skin=war` (3D preview: `war.html`). 3 white keys drive, 2 black keys fire the cannon.
+- Tank war track: `lane.html?game=stage&skin=war`. 3 white keys drive, 2 black keys fire the cannon.
