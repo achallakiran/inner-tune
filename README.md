@@ -34,7 +34,7 @@ Open `lane.html` (or the **Lane Drive** chip in the panel). A piano-tiles style 
 - Every row has **one clear lane**, shown by the **green key**; every other lane has a hazard. Press the green key to drive on.
 - **Every press moves the road one step**, right or wrong. A wrong press costs points (Points mode) or seconds (Best Time mode). Soft tiles (pothole, puddle, mud, sand, gravel) jiggle the car; hard tiles (ditch, boulder, NPC car, tree, barrier) spin it and throw it back onto the clear lane.
 - Clear lane = the pitch band of the note (low notes left, high notes right). Hazards are seeded, so a song always lays out the same road, with more hard tiles later in the song.
-- **Levels** (`src/lane/levels.js`): 1 *Night Drive* (3rd movement, 138 rows, forest road, rougher later) and 2 *Moonlight* (1st movement, bars 1-4 and 42-69, 344 rows of slow triplets, night road, mostly soft ground). Pick on the start card or `?level=night-drive|moonlight`. A new level = a chart + one entry.
+- **Levels** (`src/lane/levels.js`): 1 *Night Drive* (3rd movement, 138 rows, forest road, rougher later) and 2 *Moonlight* (1st movement, bars 1-4 and 42-69, 344 rows of slow triplets, night road, mostly soft ground). Pick on the start card or `?level=night-drive|moonlight`. 3 *Imagine* (a chord-progression arrangement, 52 bars, 416 rows of arpeggios, desert sunset road, calm). A new level = a chart + one entry. `tools/chords2chart.mjs` turns a chord list into a chart.
 - Modes: **Points** and **Best Time**. URL options: `?level=...`, `?pal=forest|desert|night`, `?lanes=3|5`, `?mode=time`, `?bend=0` (straight road).
 - Not done yet: voxel splash/dust/mud/debris effects, screen drops, a stage written from the score's chords, bonus effects, title-screen card.
 

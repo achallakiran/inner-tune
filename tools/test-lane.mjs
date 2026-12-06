@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import chart from '../src/stages/night-drive/chart.js';
 import moon from '../src/stages/moonlight-lake/chart.js';
+import imagine from '../src/stages/imagine/chart.js';
 import { buildRows, createRun, HARD, SOFT, laneEdges, laneOf } from '../src/lane/engine.js';
 
 for (const lanes of [3, 5]) {
@@ -81,5 +82,15 @@ for (const lanes of [3, 5]) {
   assert.ok(hs(rows) < 0.3, `gentle: ${hs(rows)}`);
   const use = [0, 0, 0]; rows.forEach(r => use[r.clear]++);
   use.forEach(n => assert.ok(n > rows.length / 3 * 0.6, `lane use ${use}`));
+}
+// Level 3: Imagine, a chord arrangement: 52 bars, one arpeggio per bar, calm road, all three lanes used
+{
+  const rows = buildRows(imagine, { lanes: 3, hard: [0.05, 0.2] });
+  assert.equal(rows.length, 52 * 8);
+  const use = [0, 0, 0]; rows.forEach(r => use[r.clear]++);
+  use.forEach(n => assert.ok(n > rows.length / 3 * 0.6, `lane use ${use}`));
+  const rows5 = buildRows(imagine, { lanes: 5, hard: [0.05, 0.2] });
+  const u5 = Array(5).fill(0); rows5.forEach(r => u5[r.clear]++);
+  u5.forEach(n => assert.ok(n > 20, `5-lane use ${u5}`));
 }
 console.log('lane engine: all tests passed');

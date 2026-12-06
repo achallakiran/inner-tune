@@ -13,5 +13,11 @@ export const LEVELS = [
     palette: 'night', bars: [[1, 4], [42, 69]], hard: [0.1, 0.3], carColor: '#e8722a',
     load: () => import('../stages/moonlight-lake/chart.js'),
   },
+  {
+    id: 'imagine', title: 'Imagine', piece: 'Imagine, chord progression', composer: 'John Lennon',
+    blurb: 'A slow open road at sunset, played on the chords alone. Calm all the way.',
+    palette: 'desert', bars: null, hard: [0.05, 0.2], carColor: '#e8722a',
+    load: () => import('../stages/imagine/chart.js'),
+  },
 ];
 export const levelById = id => LEVELS.find(l => l.id === id) ?? LEVELS[0];
