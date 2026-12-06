@@ -9,7 +9,7 @@ import { Vox } from '../../lib/vox.js';
 
 registerSkin({ id: 'santa', label: 'Santa', weather: [] });
 
-const LW = 5, HW = 7.5, ROW = 9, SEG = 120;
+const LW = 5, HW = 7.5, ROW = 15, SEG = 120;
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), damp = (k, dt) => 1 - Math.exp(-k * dt), C = s => new THREE.Color(s);
 
@@ -21,7 +21,7 @@ scene.add(new THREE.HemisphereLight('#a9bcff', '#4a5686', 1.7)); const sun = new
 const flashL = new THREE.PointLight('#ffd070', 0, 110, 1.4); scene.add(flashL);
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const R = rng(seed * 17 + 11), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), damp = (k, dt) => 1 - Math.exp(-k * dt), C = s => new THREE.Color(s);
-const LW = 5, HW = 7.5, ROW = 9, SEG = 120;
+const LW = 5, HW = 7.5, ROW = 15, SEG = 120;
 
 // sky: a deep blue Christmas night with stars, a big moon, aurora ribbons and far snowy mountains
 { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
