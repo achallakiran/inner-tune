@@ -15,7 +15,7 @@ export function createPiano(root, onPress) {
   root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up); root.addEventListener('lostpointercapture', up);
 
   function paint() {
-    root.querySelectorAll('.wkey').forEach(el => {
+    root.querySelectorAll('.wkey, .bkey[data-lane]').forEach(el => {
       const l = +el.dataset.lane, f = flashes.find(x => x.lane === l);
       el.dataset.state = f ? f.kind : l === clear ? 'clear' : '';
     });
@@ -23,11 +23,16 @@ export function createPiano(root, onPress) {
 
   return {
     /** Rebuild for a lane count, laid out under the lanes: width LWpx centred in W, height KH. */
-    layout(W, KH, LWpx, n) {
+    layout(W, KH, LWpx, n, war = false) {
       lanes = n;
       root.style.height = KH + 'px';
       root.innerHTML = '<div class="deck"></div>';
       const deck = root.firstChild; deck.style.width = LWpx + 'px'; deck.style.left = (W - LWpx) / 2 + 'px';
+      if (war) {   // tank: three white keys (lanes 0, 2, 4) and two black keys you can press (lanes 1, 3)
+        for (const i of [0, 2, 4]) { const k = document.createElement('div'); k.className = 'wkey'; k.dataset.lane = i; deck.appendChild(k); }
+        for (const i of [1, 3]) { const b = document.createElement('div'); b.className = 'bkey play'; b.dataset.lane = i; b.style.left = (i === 1 ? 33.333 : 66.666) + '%'; deck.appendChild(b); }
+        paint(); return;
+      }
       for (let i = 0; i < n; i++) { const k = document.createElement('div'); k.className = 'wkey'; k.dataset.lane = i; deck.appendChild(k); }
       for (let i = 1; i < n; i++) { const b = document.createElement('div'); b.className = 'bkey'; b.style.left = (i / n * 100) + '%'; deck.appendChild(b); }
       paint();

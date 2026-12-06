@@ -81,7 +81,7 @@ const fxItems = [...FEATURES, ['meter', 'FPS'], ['auto', 'Auto']];
 createChips($('pFx'), fxItems, fxItems.map(f => f[0]).filter(k => perf.state[k]), ks => { for (const [k] of fxItems) perf.set(k, ks.includes(k)); }, { multi: true });
 createChips($('pSnd'), [['echo', 'Space echo']], isEcho() ? ['echo'] : [], ks => setEcho(ks.includes('echo')), { multi: true });
 const curGame = params.get('game') ?? level.mode ?? 'lane';
-createChips($('pStage'), [['lane', 'Road'], ['space', 'Space'], ['clown', 'Clown'], ['ballet', 'Ballet']], curGame === 'stage' ? (params.get('skin') ?? level.skin ?? 'space') : 'lane', v => v === 'lane' ? goLevel(level.id, { game: null, skin: null }) : goLevel(level.id, { game: 'stage', skin: v }));
+createChips($('pStage'), [['lane', 'Road'], ['space', 'Space'], ['clown', 'Clown'], ['war', 'Tank']], curGame === 'stage' ? (params.get('skin') ?? level.skin ?? 'space') : 'lane', v => v === 'lane' ? goLevel(level.id, { game: null, skin: null }) : goLevel(level.id, { game: 'stage', skin: v }));
 const isClown = curGame === 'stage' && (params.get('skin') ?? level.skin) === 'clown'; $('rBalls').style.display = isClown ? '' : 'none';
 createChips($('pBalls'), [['2', '2'], ['4', '4'], ['6', '6']], params.get('balls') ?? '6', v => goLevel(level.id, { balls: v }));
 syncFxChips = f => document.querySelectorAll('#pFx button').forEach(b => b.classList.toggle('on', !!f[b.dataset.v]));

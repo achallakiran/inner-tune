@@ -101,3 +101,10 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 - One step per press: the world and the track texture ease forward one row; nothing scrolls on its own. Next 3 (or 5) steps carry cyan brackets (enemy on a flank, or the clear lane).
 - Open for the game mode: chord steps always their own steps (never a lane move and a shot on the same step); real chord events from `song.events[].bass` decide the fire steps instead of the seeded 32 percent.
 - 33-35 draw calls, about 110k triangles. Real-phone FPS unmeasured.
+
+## Session 8c result: Tank skin in the game
+- `?game=stage&skin=war` (Tank chip in the Stage row; the Ballet chip is hidden, `skin=ballet` still works by URL). `src/modes/war/world.js`.
+- The rows engine is read with FIVE lanes for this skin (rows.js forces 5): lanes 0, 2, 4 = white keys = drive to the left, centre or right track lane (obstacles in the others); lanes 1, 3 = black keys = fire the left or right cannon at the enemy on that flank. The song's pitch band decides which step it is, so no engine change: scoring, hazards, hard and soft all as before.
+- Wrong key: on a drive step you crash into the obstacle in that lane; on a fire step the enemy launches a missile at the tank. Hard hits get a bigger blast.
+- Piano: 3 white keys plus 2 playable black keys (`createPiano.layout(..., war)`); other skins and Road unchanged (checked: 3 white and 2 decorative black keys).
+- 36 draw calls, about 141k triangles in game (more rows loaded than in the preview). Real-phone FPS unmeasured; if slow, the first thing to trim is the city tiles.

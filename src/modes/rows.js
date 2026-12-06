@@ -20,19 +20,20 @@ export const createRowsMode = ({ id, label, makeWorld }) => ({
     const newRun = () => { dbgRows = buildRows(chart, ROWOPTS(lanes)); return createRun(dbgRows, { mode: scoring }); };
     function shape() {
       const W = innerWidth, H = innerHeight, portrait = H > W;
-      const n = +params.get('lanes') || (portrait ? 3 : 5);
+      const war = id === 'stage' && (params.get('skin') ?? level.skin) === 'war';   // the tank: 3 white keys drive, 2 black keys fire
+      const n = war ? 5 : +params.get('lanes') || (portrait ? 3 : 5);
       const KH = portrait ? Math.round(H * .24) : Math.min(130, Math.max(80, Math.round(H * .25)));
       const LW = portrait ? W : Math.min(W * .62, 640);
-      return { W, H, KH, LW, n };
+      return { W, H, KH, LW, n, war };
     }
     function rebuild(first = false) {
-      const { W, H, KH, LW, n } = shape();
+      const { W, H, KH, LW, n, war } = shape();
       const rows = buildRows(chart, ROWOPTS(n));
       if (!run) run = createRun(rows, { mode: scoring });
       else run.setRows(rows);
       if (n !== lanes || first) { lanes = n; world.setRows(rows, n); }
       world.layout(W, H, KH, LW);
-      piano.layout(W, KH, LW, n);
+      piano.layout(W, KH, LW, n, war);
       document.querySelector('#hud .bar').style.top = (H - KH - 3) + 'px';
       world.teleport(run.state.index, run.state.carLane ?? Math.floor(n / 2));
       piano.setClear(run.next()?.clear ?? -1);

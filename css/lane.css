@@ -13,6 +13,10 @@ html, body { height: 100%; overflow: hidden; background: #05070f; color: #fff; f
 .wkey[data-state=clear] { background: linear-gradient(#b8ffd2, #4df08a); box-shadow: 0 -22px 44px rgba(77,240,138,.55), inset 0 0 0 3px rgba(77,240,138,.95); }
 .wkey[data-state=soft] { background: linear-gradient(#ffe0a8, #ffb347); box-shadow: 0 -22px 44px rgba(255,179,71,.5), inset 0 0 0 3px rgba(255,200,110,.95); }
 .wkey[data-state=hard] { background: linear-gradient(#ffb3a8, #ff5a4d); box-shadow: 0 -22px 44px rgba(255,90,77,.5), inset 0 0 0 3px rgba(255,120,100,.95); }
+.bkey.play { pointer-events: auto; width: 16%; background: linear-gradient(#242a44, #05070f); transition: background .08s, box-shadow .08s; }
+.bkey.play[data-state=clear] { background: linear-gradient(#4df08a, #129a52); box-shadow: 0 -22px 44px rgba(77,240,138,.55), inset 0 0 0 3px rgba(77,240,138,.95); }
+.bkey.play[data-state=soft] { background: linear-gradient(#ffb347, #b56a12); box-shadow: 0 -22px 44px rgba(255,179,71,.5); }
+.bkey.play[data-state=hard] { background: linear-gradient(#ff5a4d, #8a1a12); box-shadow: 0 -22px 44px rgba(255,90,77,.5); }
 .bkey { position: absolute; top: 0; width: 8%; height: 58%; transform: translateX(-50%); background: linear-gradient(#1b1f33, #05070f); border-radius: 0 0 6px 6px; box-shadow: 0 2px 6px rgba(0,0,0,.7); pointer-events: none; }
 #start, #end { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(5,7,15,.72); z-index: 5; text-align: center; padding: 20px; }
 #end { display: none; }
