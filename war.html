@@ -143,7 +143,7 @@ window.__war = { press, S, steps };
 
 // UI: three white keys (lanes), two black keys behind them (cannon left, cannon right)
 const keysEl = $('keys'), KH = () => Math.max(110, Math.round(innerHeight * .24)), keyEls = [];
-for (const [kind, inp, label, left, width] of [['w', 0, '', 0, 33.333], ['b', 'L', 'L', 33.333, 15], ['w', 1, '', 33.333, 33.333], ['b', 'R', 'R', 66.666, 15], ['w', 2, '', 66.666, 33.333]]) { const b = document.createElement('button'); b.className = 'k ' + kind; b.textContent = label || (kind === 'w' ? 'Drive' : ''); b.style.left = left + '%'; b.style.width = width + '%'; if (kind === 'b') b.style.marginLeft = '-7.5%';
+for (const [kind, inp, label, left, width] of [['w', 0, '', 0, 33.333], ['b', 'L', 'L', 33.333, 15], ['w', 1, '', 33.333, 33.333], ['b', 'R', 'R', 66.666, 15], ['w', 2, '', 66.666, 33.333]]) { const b = document.createElement('button'); b.className = 'k ' + kind; b.style.left = left + '%'; b.style.width = width + '%'; if (kind === 'b') b.style.marginLeft = '-7.5%';
   b.onpointerdown = e => { e.preventDefault(); auto(false); press(inp); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 140); }; keysEl.appendChild(b); keyEls.push([b, inp]); }
 addEventListener('keydown', e => { const i = '12345'.indexOf(e.key); if (i >= 0) { auto(false); press([0, 'L', 1, 'R', 2][i]); } });
 function auto(v) { S.auto = v; $('auto').classList.toggle('on', v); }
