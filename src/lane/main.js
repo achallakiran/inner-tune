@@ -66,7 +66,9 @@ function finish() {
 
 if (level.film) document.body.classList.add('film');
 $('lvTitle').textContent = level.title; $('lvPiece').textContent = `${level.piece} · ${level.composer}`; $('lvBlurb').textContent = level.blurb;
-$('levels').innerHTML = LEVELS.map(l => `<a class="chip${l.id === level.id ? ' on' : ''}" href="?level=${l.id}">${l.title}</a>`).join('');
+{ const sel = $('levels');
+  sel.innerHTML = LEVELS.map(l => `<option value="${l.id}"${l.id === level.id ? ' selected' : ''}>${l.title} — ${l.composer}</option>`).join('');
+  sel.onchange = () => { const q = new URLSearchParams(location.search); q.set('level', sel.value); q.delete('wx'); q.delete('pal'); location.search = q.toString(); }; }
 function setMode(m) { mode = m; $('mPoints').classList.toggle('on', m === 'points'); $('mTime').classList.toggle('on', m === 'time'); }
 $('mPoints').onclick = () => setMode('points'); $('mTime').onclick = () => setMode('time'); setMode(mode);
 $('go').onclick = () => { unlockAudio(); started = true; run = createRun(buildRows(chart, ROWOPTS(lanes)), { mode }); rebuild(); $('start').style.display = 'none'; };
