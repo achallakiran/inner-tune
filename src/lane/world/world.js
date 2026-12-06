@@ -5,13 +5,15 @@ import * as THREE from 'three';
 import { createKit, mulberry32, mergeInto, LANEW } from './kit.js';
 import { buildChunk, disposeGroup, CH } from './terrain.js';
 import { buildHazard } from './obstacles.js';
-import { makeCar } from './props.js';
+import { createBody } from '../physics/body.js';
+import { getCharacter } from '../characters/index.js';
+import { createFx } from './fx.js';
 
 const LOOK_AHEAD = 215;         // scenery (chunks) this far ahead
 const ROWS_AHEAD = 170;         // hazards this far ahead (beyond it they are too small to read)         // how far down the road we build, in world units
 const KEY_LIFT = 0.19;          // the car sits this fraction of the road height above the keys
 
-export function createLaneWorld(canvas, { palette = 'forest', bend = -1, carColor = '#e8722a', seed = 7 } = {}) {
+export function createLaneWorld(canvas, { palette = 'forest', bend = -1, carColor = '#e8722a', character = 'car', seed = 7 } = {}) {
   const k = createKit(palette, bend), P = k.P;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -38,14 +40,17 @@ export function createLaneWorld(canvas, { palette = 'forest', bend = -1, carColo
     for (let i = 0; i < 9; i++) { const h = 16 + rnd() * 28; const m = new THREE.Mesh(new THREE.ConeGeometry(24 + rnd() * 20, h, palette === 'desert' ? 5 : 6), bm(new THREE.Color(P.hills).multiplyScalar(.9 + rnd() * .15))); m.position.set(-130 + i * 34 + (rnd() - .5) * 16, h / 2 - 3, -215); backdrop.add(m); } }
 
   const camera = new THREE.PerspectiveCamera(50, 1, 1.5, 500);
-  const car = new THREE.Group(); const carMesh = makeCar(k.into(car, Math.random), carColor); car.add(carMesh); scene.add(car);
+  // the player: a character (model + feel) driven by a physics body
+  const char = getCharacter(character), body = createBody(char.tune), rig = new THREE.Group();
+  rig.add(char.build(k.into(rig, Math.random), { color: character === 'car' ? carColor : undefined, laneW: LANEW })); scene.add(rig);
+  const fx = createFx(scene), contactListeners = [];
+  body.on(ev => { fx.emit(ev); S.shake = Math.max(S.shake, ev.hard ? .6 * Math.min(1.4, ev.strength) : .1 * ev.strength); contactListeners.forEach(fn => fn(ev)); });
 
   const S = {
     lanes: 3, rows: [], row: 6, hw: 4.8,
     chunks: new Map(), rowGroups: new Map(),
-    target: 0, progress: 0, lane: 1, laneX: 0,
+    index: 0, progress: 0, lane: 1, shake: 0,
     fit: { W: 390, H: 844, KH: 200, LWpx: 390, camH: 8.8, camZ: 15, lookZ: -24 },
-    fx: { soft: 0, hard: 0, shake: 0 },
   };
   const laneX = l => -S.hw + LANEW * (l + .5);
 
@@ -61,7 +66,7 @@ export function createLaneWorld(canvas, { palette = 'forest', bend = -1, carColo
     for (const g of S.rowGroups.values()) { scene.remove(g); disposeGroup(g); }
     S.rowGroups.clear();
     if (changed) { for (const g of S.chunks.values()) { scene.remove(g); disposeGroup(g); } S.chunks.clear(); S.lane = Math.min(S.lane, lanes - 1); fitCamera(); }
-    S.laneX = laneX(S.lane); car.position.x = S.laneX;
+    body.teleport(laneX(S.lane), -S.row * S.index); S.progress = S.index;
     stream();
   }
 
@@ -85,12 +90,12 @@ export function createLaneWorld(canvas, { palette = 'forest', bend = -1, carColo
     S.fit.W = W; S.fit.H = H; S.fit.KH = KH; S.fit.LWpx = LWpx;
     renderer.setSize(W, H - KH, false); canvas.style.width = W + 'px'; canvas.style.height = (H - KH) + 'px';
     const oldRow = S.row; fitCamera();
-    if (oldRow !== S.row) { S.progress = S.target; for (const g of S.rowGroups.values()) { scene.remove(g); disposeGroup(g); } S.rowGroups.clear(); }
+    if (oldRow !== S.row) { for (const g of S.rowGroups.values()) { scene.remove(g); disposeGroup(g); } S.rowGroups.clear(); }
     stream();
   }
 
   function stream() {
-    const carZ = -S.row * S.progress;
+    const carZ = body.state.z;
     const c0 = Math.floor(-(carZ + 30) / CH), c1 = Math.floor(-(carZ - LOOK_AHEAD - 20) / CH);
     for (let i = c0; i <= c1; i++) if (!S.chunks.has(i)) { const g = buildChunk(k, i, S.lanes, seed); S.chunks.set(i, g); scene.add(g); }
     for (const [i, g] of S.chunks) if (i < c0 || i > c1) { scene.remove(g); disposeGroup(g); S.chunks.delete(i); }
@@ -104,7 +109,7 @@ export function createLaneWorld(canvas, { palette = 'forest', bend = -1, carColo
   }
 
   function placeLights() {
-    const cz = car.position.z;
+    const cz = body.state.z;
     sun.position.set(P.sunDir[0] * 1.2, P.sunDir[1] * 1.2 + 10, cz + P.sunDir[2] * 1.2); sun.target.position.set(0, 0, cz - 30);
     fill.position.set(-10, 25, cz + 60); fill.target.position.set(0, 0, cz);
     backdrop.position.z = cz;
@@ -112,30 +117,28 @@ export function createLaneWorld(canvas, { palette = 'forest', bend = -1, carColo
 
   let last = performance.now(), lastStream = -1;
   const api = {
-    k, scene, camera, get rowLength() { return S.row; }, get lanes() { return S.lanes; },
+    k, scene, camera, body, get rowLength() { return S.row; }, get lanes() { return S.lanes; },
     setRows, layout,
-    /** The world moves to `index` rows driven. instant skips the glide. */
-    stepTo(index, instant = false) { S.target = index; if (instant) S.progress = index; },
-    /** Which lane the car is in. */
-    setCarLane(l) { S.lane = l; },
-    /** A wrong press: 'soft' jiggles, 'hard' spins the car and shakes the view. */
-    react(kind) { if (kind === 'soft') S.fx.soft = .45; else if (kind === 'hard') { S.fx.hard = .75; S.fx.shake = .75; } },
-    carPosition() { return car.position.clone(); },
+    /** A key press: drive to row `index` in `lane`. tile = what is on that tile ({ kind, clearLane }); the physics does the rest. */
+    drive({ index, lane, clearLane, kind = null, outcome = 'clear' }) {
+      S.index = index; S.lane = outcome === 'hard' ? clearLane : lane;
+      body.goTo(laneX(lane), -S.row * index, kind && outcome !== 'clear' ? { kind, clearX: laneX(clearLane) } : null);
+    },
+    /** Put the character on a row and lane at once (restart, rotation). */
+    teleport(index, lane) { S.index = index; S.lane = lane; body.teleport(laneX(lane), -S.row * index); S.progress = index; stream(); },
+    /** Called with every physics contact: { kind, fx, hard, strength, ... }. Haptics and sound hook in here. */
+    onContact(fn) { contactListeners.push(fn); },
+    carPosition() { return new THREE.Vector3(body.state.x, body.state.y, body.state.z); },
     stats() { return { ...renderer.info.render, geometries: renderer.info.memory.geometries, chunks: S.chunks.size, rows: S.rowGroups.size }; },
     update(now = performance.now()) {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
-      S.progress += (S.target - S.progress) * (1 - Math.exp(-dt * 7));
-      if (Math.abs(S.target - S.progress) < .0008) S.progress = S.target;
-      car.position.z = -S.row * S.progress;
-      S.laneX += (laneX(S.lane) - S.laneX) * (1 - Math.exp(-dt * 14)); car.position.x = S.laneX;
-      const f = S.fx; f.soft = Math.max(0, f.soft - dt); f.hard = Math.max(0, f.hard - dt); f.shake = Math.max(0, f.shake - dt);
-      const ss = f.soft / .45, hh = f.hard / .75, t = now / 1000;
-      car.rotation.z = Math.sin(t * 42) * .09 * ss + Math.sin(t * 30) * .12 * hh;
-      car.position.y = Math.abs(Math.sin(t * 36)) * .16 * ss;
-      car.rotation.y = hh > 0 ? (1 - Math.pow(hh, 2)) * Math.PI * 2 : 0;
-      const sh = f.shake / .75 * .35;
-      camera.position.set((Math.sin(t * 61)) * sh, S.fit.camH + Math.sin(t * 53) * sh * .6, car.position.z + S.fit.camZ);
-      camera.lookAt(0, 1, car.position.z + S.fit.lookZ);
+      body.update(dt); fx.update(dt);
+      const b = body.state;
+      S.progress = -b.z / S.row;
+      rig.position.set(b.x, b.y, b.z); rig.rotation.set(b.pitch, b.yaw, b.roll, 'YXZ');
+      S.shake = Math.max(0, S.shake - dt * 1.2); const t = now / 1000, sh = S.shake * .5;
+      camera.position.set(Math.sin(t * 61) * sh, S.fit.camH + Math.sin(t * 53) * sh * .6, b.z + S.fit.camZ);
+      camera.lookAt(0, 1, b.z + S.fit.lookZ);
       placeLights();
       const idx = Math.floor(S.progress * 2);
       if (idx !== lastStream) { lastStream = idx; stream(); }

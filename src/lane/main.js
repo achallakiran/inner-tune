@@ -12,7 +12,7 @@ const SEED = 7, level = levelById(params.get('level')), chart = (await level.loa
 const ROWOPTS = n => ({ lanes: n, seed: SEED, bars: level.bars, hard: level.hard });
 let mode = params.get('mode') === 'time' ? 'time' : 'points', started = false;
 
-const world = createLaneWorld($('world'), { palette: params.get('pal') ?? level.palette, carColor: level.carColor, bend: +(params.get('bend') ?? -1), seed: SEED });
+const world = createLaneWorld($('world'), { palette: params.get('pal') ?? level.palette, carColor: level.carColor, character: params.get('char') ?? level.character ?? 'car', bend: +(params.get('bend') ?? -1), seed: SEED });
 const hud = createHud($('hud'));
 let run = null, lanes = 0;
 
@@ -29,11 +29,11 @@ function rebuild(first = false) {
   const rows = buildRows(chart, ROWOPTS(n));
   if (!run) run = createRun(rows, { mode });
   else run.setRows(rows);
-  if (n !== lanes || first) { lanes = n; world.setRows(rows, n); world.setCarLane(run.state.carLane ?? Math.floor(n / 2)); }
+  if (n !== lanes || first) { lanes = n; world.setRows(rows, n); }
   world.layout(W, H, KH, LW);
   piano.layout(W, KH, LW, n);
   document.querySelector('#hud .bar').style.top = (H - KH - 3) + 'px';
-  world.stepTo(run.state.index, true);
+  world.teleport(run.state.index, run.state.carLane ?? Math.floor(n / 2));
   piano.setClear(run.next()?.clear ?? -1);
 }
 
@@ -46,9 +46,7 @@ const piano = createPiano($('piano'), lane => {
     playNote(step.m, .22, 2.6);
     for (const [d, midi] of step.a) playNote(midi, midi < 52 ? .17 : .26, midi < 52 ? 4.2 : 3.0, d);
   } else playNote(step.m - 1, .09, .5);             // a dull, off-key knock: the song stumbles
-  world.setCarLane(res.carLane);
-  world.stepTo(run.state.index);
-  if (res.outcome !== 'clear') { world.react(res.outcome); navigator.vibrate?.(res.outcome === 'hard' ? [40, 30, 60] : 15); }
+  world.drive({ index: run.state.index, lane: res.pressedLane, clearLane: res.row.clear, kind: res.kind, outcome: res.outcome });
   piano.flash(res.pressedLane, res.outcome);
   piano.setClear(run.next()?.clear ?? -1);
   if (res.done) finish();
@@ -66,11 +64,12 @@ $('levels').innerHTML = LEVELS.map(l => `<a class="chip${l.id === level.id ? ' o
 function setMode(m) { mode = m; $('mPoints').classList.toggle('on', m === 'points'); $('mTime').classList.toggle('on', m === 'time'); }
 $('mPoints').onclick = () => setMode('points'); $('mTime').onclick = () => setMode('time'); setMode(mode);
 $('go').onclick = () => { unlockAudio(); started = true; run = createRun(buildRows(chart, ROWOPTS(lanes)), { mode }); rebuild(); $('start').style.display = 'none'; };
-$('again').onclick = () => { run.reset(); world.setCarLane(Math.floor(lanes / 2)); rebuild(); $('end').style.display = 'none'; };
+$('again').onclick = () => { run.reset(); rebuild(); $('end').style.display = 'none'; };
 if (params.has('go')) { setTimeout(() => $('go').click(), 0); }
 
 addEventListener('resize', () => rebuild());
 addEventListener('orientationchange', () => setTimeout(rebuild, 200));
+world.onContact(ev => { if (ev.strength) navigator.vibrate?.(ev.hard ? [40, 30, 60] : 15); });
 rebuild(true);
 (function loop(now) { world.update(now); world.render(); hud.update(run, now); requestAnimationFrame(loop); })(performance.now());
 
