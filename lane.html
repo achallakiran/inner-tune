@@ -15,8 +15,16 @@
 <div id="film"><i class="vig"></i><i class="grain"></i><i class="scr s1"></i><i class="scr s2"></i></div>
 <div id="hud"></div>
 <div id="piano"></div>
-<div id="start"><h1>Lane Drive</h1><select id="levels" aria-label="Choose a song"></select><h1 id="lvTitle"></h1><p id="lvPiece"></p><p id="lvBlurb"></p><p>Press the green key. Every press moves the road one step, right or wrong. Mud, puddles and rocks cost you.</p>
+<div id="start"><h1>Lane Drive</h1><div id="levels"></div><h1 id="lvTitle"></h1><p id="lvPiece"></p><p id="lvBlurb"></p><p>Press the green key. Every press moves the road one step, right or wrong. Mud, puddles and rocks cost you.</p>
   <div class="chips"><button id="mPoints" class="on">Points</button><button id="mTime">Best Time</button></div><button id="go">Tap to drive</button></div>
+<button id="pauseBtn" aria-label="Pause">❚❚</button>
+<div id="pause"><div class="card"><h1>Paused</h1>
+  <div class="row"><label>Song</label><div id="pSong"></div></div>
+  <div class="row"><label>Mode</label><div id="pMode"></div></div>
+  <div class="row"><label>Ride</label><div id="pChar"></div></div>
+  <div class="row"><label>Weather</label><div id="pWx"></div></div>
+  <div class="row btns"><button id="pResume" class="on">Resume</button><button id="pRestart">Restart</button></div>
+</div></div>
 <div id="end"><h1 id="endT"></h1><p id="endS"></p><button id="again">Play again</button></div>
 <script type="module" src="src/lane/main.js"></script>
 </body>

@@ -1,7 +1,8 @@
 // Lane Drive play test: the road, the car and a piano under it. Press the green key; every press moves the road one step.
 // URL options: ?level=night-drive|moonlight  ?pal=forest|desert|night (overrides the level's look)  ?lanes=3|5 (default: 3 portrait, 5 landscape)  ?mode=points|time  ?bend=0 (straight road)  ?wx=rain,snow,wind,fog,lightning (weather, combine with commas)
 import { LEVELS, levelById } from './levels.js';
-import { createWeather } from './fx/weather.js';
+import { createWeather, WEATHER_KINDS } from './fx/weather.js';
+import { createSongPicker, createChips } from './ui/menu.js';
 import { unlockAudio, playNote } from '../core/audio.js';
 import { buildRows, createRun } from './engine.js';
 import { createLaneWorld } from './world/world.js';
@@ -43,7 +44,7 @@ function rebuild(first = false) {
 }
 
 const piano = createPiano($('piano'), lane => {
-  if (!started || !run || run.finished) return;
+  if (!started || !run || run.finished || paused) return;
   const res = run.press(lane, performance.now());
   if (!res) return;
   const step = res.row.step;
@@ -66,12 +67,29 @@ function finish() {
 
 if (level.film) document.body.classList.add('film');
 $('lvTitle').textContent = level.title; $('lvPiece').textContent = `${level.piece} · ${level.composer}`; $('lvBlurb').textContent = level.blurb;
-{ const sel = $('levels');
-  sel.innerHTML = LEVELS.map(l => `<option value="${l.id}"${l.id === level.id ? ' selected' : ''}>${l.title} — ${l.composer}</option>`).join('');
-  sel.onchange = () => { const q = new URLSearchParams(location.search); q.set('level', sel.value); q.delete('wx'); q.delete('pal'); location.search = q.toString(); }; }
+const goLevel = (id, extra = {}) => { const q = new URLSearchParams(location.search); q.set('level', id); q.delete('wx'); q.delete('pal'); q.set('go', '1'); for (const [k, v] of Object.entries(extra)) v == null ? q.delete(k) : q.set(k, v); location.search = q.toString(); };
+createSongPicker($('levels'), LEVELS, level.id, id => { const q = new URLSearchParams(location.search); q.set('level', id); q.delete('wx'); q.delete('pal'); q.delete('go'); location.search = q.toString(); });
+
+// ---- pause menu
+let paused = false, pausedAt = 0;
+function setPaused(on) {
+  if (!started || !run || run.finished || on === paused) return;
+  paused = on; $('pause').style.display = on ? 'flex' : 'none';
+  if (on) pausedAt = performance.now();
+  else if (run.state.startedAt != null) { run.state.startedAt += performance.now() - pausedAt; }
+}
+$('pauseBtn').onclick = () => setPaused(true);
+$('pResume').onclick = () => setPaused(false);
+$('pRestart').onclick = () => { run.reset(); rebuild(); setPaused(false); };
+addEventListener('keydown', e => { if (e.key === 'Escape') setPaused(!paused); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
+createSongPicker($('pSong'), LEVELS, level.id, id => goLevel(id));
+createChips($('pMode'), [['points', 'Points'], ['time', 'Best Time']], mode, m => { setMode(m); run = createRun(buildRows(chart, ROWOPTS(lanes)), { mode }); rebuild(); setPaused(false); });
+createChips($('pChar'), [['car', 'Car'], ['bike', 'Bike']], params.get('char') ?? level.character ?? 'car', c => goLevel(level.id, { char: c, mode }));
+createChips($('pWx'), WEATHER_KINDS.map(k => [k, k[0].toUpperCase() + k.slice(1)]), weather.kinds, ks => { weather.dispose(); weather = createWeather(world, ks, { film: !!level.film }); const { W, H, KH } = shape(); weather.resize(W, H - KH); }, { multi: true });
 function setMode(m) { mode = m; $('mPoints').classList.toggle('on', m === 'points'); $('mTime').classList.toggle('on', m === 'time'); }
 $('mPoints').onclick = () => setMode('points'); $('mTime').onclick = () => setMode('time'); setMode(mode);
-$('go').onclick = () => { unlockAudio(); started = true; run = createRun(buildRows(chart, ROWOPTS(lanes)), { mode }); rebuild(); $('start').style.display = 'none'; };
+$('go').onclick = () => { unlockAudio(); started = true; run = createRun(buildRows(chart, ROWOPTS(lanes)), { mode }); rebuild(); $('start').style.display = 'none'; $('pauseBtn').style.display = 'block'; };
 $('again').onclick = () => { run.reset(); rebuild(); $('end').style.display = 'none'; };
 if (params.has('go')) { setTimeout(() => $('go').click(), 0); }
 
@@ -79,6 +97,6 @@ addEventListener('resize', () => rebuild());
 addEventListener('orientationchange', () => setTimeout(rebuild, 200));
 world.onContact(ev => { weather.accent(ev.hard ? 2 : .6); if (ev.strength) navigator.vibrate?.(ev.hard ? [40, 30, 60] : 15); });
 rebuild(true);
-(function loop(now) { world.update(now); weather.update(Math.min(.05, (now - (loop.t || now)) / 1000)); loop.t = now; world.render(); hud.update(run, now); requestAnimationFrame(loop); })(performance.now());
+(function loop(now) { if (!paused) { world.update(now); weather.update(Math.min(.05, (now - (loop.t || now)) / 1000)); } loop.t = now; world.render(); hud.update(run, now); requestAnimationFrame(loop); })(performance.now());
 
 window.__lane = { world, get run() { return run; }, press(l) { const el = document.querySelector(`[data-lane="${l}"]`); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); } };

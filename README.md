@@ -87,3 +87,5 @@ vendor/three/         three.js r170 (MIT) bundled locally for offline / Capacito
   The source scores are in `tools/scores/moonlight1.ly` and `moonlight3.ly` (3rd movement typeset by Chris Sawer and Stewart Holmes).
 - Press Start 2P font by CodeMan38, SIL Open Font License (`fonts/PressStart2P-LICENSE.txt`).
 - three.js r170, MIT licence (`vendor/three/LICENSE`).
+
+**Menus.** Comic-style start card and pause menu (Bangers font, SIL OFL). Pause with the button at the top, `Esc`, or by leaving the tab: change song, mode, car or bike, and toggle weather live. The clock stops while paused. Menu code: `src/lane/ui/menu.js`.
