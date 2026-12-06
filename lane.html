@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#05070f">
+<title>Inner Tune — Lane Drive</title>
+<link rel="preload" href="fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/lane.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="world"></canvas>
+<div id="hud"></div>
+<div id="piano"></div>
+<div id="start"><h1>Lane Drive</h1><p>Press the green key. Every press moves the road one step, right or wrong. Mud, puddles and rocks cost you.</p>
+  <div class="chips"><button id="mPoints" class="on">Points</button><button id="mTime">Best Time</button></div><button id="go">Tap to drive</button></div>
+<div id="end"><h1 id="endT"></h1><p id="endS"></p><button id="again">Play again</button></div>
+<script type="module" src="src/lane/main.js"></script>
+</body>
+</html>

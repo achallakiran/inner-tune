@@ -26,6 +26,19 @@ Open the panel (**+**) and pick **Night Drive**, or use `?stage=night-drive`. Mu
 - Night turns to dawn as you play; the key colour goes from cyan to warm white.
 - `tools/ly2chart.py ... --every 1/4` is the beat mode used for this chart (one tap per beat; the rest of the beat plays on its own).
 
+## Third mode (prototype): Lane Drive
+
+Open `lane.html` (or the **Lane Drive** chip in the panel). A piano-tiles style car game on the Night Drive song.
+
+- A road with a car above a piano: **3 white keys in portrait, 5 in landscape** (turn the phone and the lanes rebuild; you keep your place). One finger at a time, no chords.
+- Every row has **one clear lane**, shown by the **green key**; every other lane has a hazard. Press the green key to drive on.
+- **Every press moves the road one step**, right or wrong. A wrong press costs points (Points mode) or seconds (Best Time mode). Soft tiles (pothole, puddle, mud, sand, gravel) jiggle the car; hard tiles (ditch, boulder, NPC car, tree, barrier) spin it and throw it back onto the clear lane.
+- Clear lane = the pitch band of the note (low notes left, high notes right). Hazards are seeded, so a song always lays out the same road, with more hard tiles later in the song.
+- Modes: **Points** and **Best Time**. URL options: `?pal=forest|desert|night`, `?lanes=3|5`, `?mode=time`, `?bend=0` (straight road).
+- Not done yet: voxel splash/dust/mud/debris effects, screen drops, a stage written from the score's chords, bonus effects, title-screen card.
+
+Code: `src/lane/engine.js` (rules, no graphics; `node tools/test-lane.mjs`), `src/lane/world/` (road, patches, props, camera), `src/lane/ui/` (piano, score), `src/lane/main.js`.
+
 ## Structure
 
 ```
