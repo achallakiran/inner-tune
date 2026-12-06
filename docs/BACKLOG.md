@@ -71,3 +71,9 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 
 ## Ballet preview (before Session 6)
 - `ballet.html`: standalone preview of the voxel ballerina (`src/modes/ballet/dancer.js`): articulated voxel rig, 8 moves (Port de bras, Arabesque, Pirouette, Plie and releve, Grand jete, Attitude, Developpe, Reverence), a stumbled version of each for wrong keys with an angry face, NPC dancers, theatre stage. Not wired into the game yet.
+
+## Session 6 result: ballet stage (first playable)
+- `?game=stage&skin=ballet` (or the Ballet chip in the Stage row): she faces the player on a theatre stage; the stage scrolls toward her one row per key press.
+- Keys are floor positions. Right key: one of 8 moves (seeded per step), played over about 0.45-1.25 s following your press tempo and blended from her current pose. Wrong key: the 0.9 s stumble with the angry face; a hard set piece also throws her back to the clear lane.
+- Other lanes hold circling NPC dancers (soft) and pedestals or pillars (hard), each baked to one mesh; hit ones are kicked aside.
+- Draw calls about 45-56, triangles 100-150k (NPC dancers are the cost). Real-phone FPS unmeasured; if it is slow, the next step is a lower-detail NPC.

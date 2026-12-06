@@ -9,7 +9,7 @@ const FACES = [
   [0, 0, 1, [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]], [0, 0, -1, [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]]],
 ];
 
-class Vox {
+export class Vox {
   constructor() { this.m = new Map(); }
   set(x, y, z, c) { this.m.set(`${x},${y},${z}`, [x, y, z, c]); return this; }
   box(x0, y0, z0, x1, y1, z1, c) { for (let x = x0; x < x1; x++) for (let y = y0; y < y1; y++) for (let z = z0; z < z1; z++) this.set(x, y, z, c); return this; }
@@ -30,7 +30,7 @@ class Vox {
     return g;
   }
 }
-const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+export const voxMat = new THREE.MeshLambertMaterial({ vertexColors: true }); const mat = voxMat;
 const mesh = vox => new THREE.Mesh(vox.geometry(), mat);
 const joint = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
 
@@ -178,3 +178,30 @@ export function stumbledPose(move, time) {
   p.ox += wob * 3;
   return p;
 }
+
+/** Bake a posed dancer into one mesh (one draw call) for NPCs and set dressing. */
+export function bakeDancer(pal, pose = {}) {
+  const d = buildDancer(pal); applyPose(d, { ...REST, ...pose }); d.root.updateMatrixWorld(true);
+  const pos = [], nor = [], col = [], idx = [];
+  d.root.traverse(o => {
+    if (!o.isMesh || !o.visible) return;
+    const g = o.geometry.clone().applyMatrix4(o.matrixWorld), b = pos.length / 3;
+    pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); col.push(...g.attributes.color.array);
+    for (const i of g.index.array) idx.push(i + b);
+    g.dispose();
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+  return g;
+}
+
+/** A voxel prop baked to one geometry, scaled to world units. kind: 'pedestal' (vase with plant) or 'pillar'. */
+export function bakeProp(kind) {
+  const v = new Vox();
+  if (kind === 'pillar') { v.box(-4, 0, -4, 4, 2, 4, '#e2d3b8').box(-3, 2, -3, 3, 22, 3, '#cbb89a').box(-4, 22, -4, 4, 24, 4, '#e2d3b8'); for (let y = 4; y < 22; y += 4) v.box(-3, y, 3, 3, y + 1, 4, '#b8a584'); }
+  else { v.box(-4, 0, -4, 4, 2, 4, '#e2d3b8').box(-3, 2, -3, 3, 12, 3, '#cbb89a').box(-4, 12, -4, 4, 14, 4, '#e2d3b8').box(-3, 14, -3, 3, 19, 3, '#c8683a').box(-4, 19, -4, 4, 20, 4, '#d9794a')
+    .box(-1, 20, -1, 1, 26, 1, '#3e8f4e').box(-4, 22, -1, 4, 25, 1, '#4fae60').box(-1, 22, -4, 1, 25, 4, '#4fae60').box(-2, 26, -2, 2, 28, 2, '#6cc47a').set(3, 25, 0, '#ff7ab8').set(-4, 24, 0, '#ff7ab8').set(0, 28, 0, '#ffd34d'); }
+  const g = v.geometry(); g.scale(V, V, V); return g;
+}
+
+export function lerpPose(a, b, k) { const o = {}; for (const key in REST) o[key] = a[key] + (b[key] - a[key]) * k; return o; }

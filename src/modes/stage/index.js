@@ -2,11 +2,13 @@
 import { createRowsMode } from '../rows.js';
 import { createStageWorld } from './world.js';
 import { createClownWorld } from '../clown/world.js';
+import { createBalletWorld } from '../ballet/world.js';
 
 export const stageMode = createRowsMode({
   id: 'stage', label: 'Stage',
   makeWorld: (canvas, { level, params, seed }) => {
     const skin = params.get('skin') ?? level.skin ?? 'space';
+    if (skin === 'ballet') return createBalletWorld(canvas, { seed });
     return skin === 'clown' ? createClownWorld(canvas, { seed, maxBalls: [2, 4, 6].includes(+params.get('balls')) ? +params.get('balls') : 6 }) : createStageWorld(canvas, { skinId: skin, color: level.carColor, seed });
   },
 });
