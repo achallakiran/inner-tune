@@ -48,7 +48,7 @@ const dust = (() => { const n = 70, p = new Float32Array(n * 3); for (let i = 0;
 
 // dancers: the prima and two NPCs circling
 const prima = buildDancer(PALETTES.prima); scene.add(prima.root);
-const npcs = [[buildDancer(PALETTES.lilac), -2.2, -.4, .8, 0], [buildDancer(PALETTES.mint), 0, -1.6, .8, 2]]; npcs.forEach(n => { n[0].root.scale.setScalar(n[3]); scene.add(n[0].root); });
+const npcs = [[buildDancer(PALETTES.lilac), -2.2, -.4, .8, 0], [buildDancer(PALETTES.mint), 0, -2.7, .8, 2]]; npcs.forEach(n => { n[0].root.scale.setScalar(n[3]); scene.add(n[0].root); });
 const orbit = (t, [d, cx, cz, s, ph]) => {
   const a = t * .9 + ph, r = 1.0 * s + (cz ? .8 : 0), x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r * .8 + .2;
   const w = Math.sin(t * 6 + ph), oy = 2.2 + Math.abs(w) * 1.4;
