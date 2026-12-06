@@ -100,6 +100,7 @@ export function createClownWorld(canvas, { seed = 7, maxBalls = 6 } = {}) {
         if (S.streak % 8 === 0) burst(60, S.H * .5);
       } else {
         S.streak = 0; S.oops = 1.1; S.wob = 1;
+        for (const d of r.dropped) { const v = S.vis.get(d.t); if (v) { const p = posOf(v); S.bounces.push({ color: d.color, x: p.x, y: p.y, vy: 2 + brnd() * 4, vx: (brnd() - .5) * 8, life: 2.2, hops: 0 }); S.vis.delete(d.t); } }
         if (r.ball) S.bounces.push({ color: r.ball.color, x: laneX(S.rows[step].clear), y: S.H, vy: 0, vx: (brnd() - .5) * 3, life: 1.8, hops: 0 });
         emit({ kind: 'miss', hard: false, strength: .5 });
       }

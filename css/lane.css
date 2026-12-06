@@ -100,7 +100,3 @@ body.nofx #world { filter: none !important; animation: none !important; }
 #pause .card { max-height: 96vh; overflow-y: auto; }
 @media (max-height: 520px) { #pause .card { gap: 5px; padding-top: 6px; padding-bottom: 8px; } #pause .row { margin: 0; } #pause .row label { font-size: 16px; } #pause .card h1 { font-size: 28px; line-height: 1; } #pause .row.btns { margin-top: 2px; } }
 
-.wkey { position: relative; }
-.wkey .badge { position: absolute; top: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; z-index: 2; }
-.wkey .badge i { font-style: normal; font-family: var(--comic); font-size: 18px; line-height: 24px; width: 26px; height: 26px; text-align: center; color: #fff; border: 2px solid #1a1530; border-radius: 50%; text-shadow: 1px 1px 0 #1a1530; }
-body.nohints .wkey .badge { display: none; }

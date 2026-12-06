@@ -32,7 +32,7 @@ function mkWeather() {
 function applyFx(f = perf.state) {
   if (f.sharp !== lastFx.sharp) inst.setPixelRatio(f.sharp ? Math.min(devicePixelRatio || 1, 2) : 1);
   if (f.weather !== lastFx.weather) mkWeather();
-  document.body.classList.toggle('nofx', !f.look); document.body.classList.toggle('nohints', !f.hints);
+  document.body.classList.toggle('nofx', !f.look);
   syncFxChips?.(f); lastFx = { ...f };
 }
 mkWeather();
@@ -77,7 +77,7 @@ createSongPicker($('pSong'), visible(), level.id, id => goLevel(id));
 createChips($('pMode'), [['points', 'Points'], ['time', 'Best Time']], mode, m => { setMode(m); inst.setScoring(m, true); setPaused(false); });
 createChips($('pChar'), [['car', 'Car'], ['bike', 'Bike']], params.get('char') ?? level.character ?? 'car', c => goLevel(level.id, { char: c, mode }));
 createChips($('pWx'), WEATHER_KINDS.map(k => [k, weatherLabel(k)]), weather.kinds, ks => { wxKinds = ks; mkWeather(); }, { multi: true });
-const fxItems = [...FEATURES, ['hints', 'Hints'], ['meter', 'FPS'], ['auto', 'Auto']];
+const fxItems = [...FEATURES, ['meter', 'FPS'], ['auto', 'Auto']];
 createChips($('pFx'), fxItems, fxItems.map(f => f[0]).filter(k => perf.state[k]), ks => { for (const [k] of fxItems) perf.set(k, ks.includes(k)); }, { multi: true });
 createChips($('pSnd'), [['echo', 'Space echo']], isEcho() ? ['echo'] : [], ks => setEcho(ks.includes('echo')), { multi: true });
 const curGame = params.get('game') ?? level.mode ?? 'lane';

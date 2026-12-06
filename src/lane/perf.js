@@ -11,7 +11,7 @@ const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch 
 
 export function createPerf({ onChange, floor = 40, hold = 3 } = {}) {
   const saved = load();
-  const st = { sharp: true, weather: true, look: true, auto: true, meter: false, hints: true, ...saved };
+  const st = { sharp: true, weather: true, look: true, auto: true, meter: false, ...saved };
   let warm = 0, frames = 0, acc = 0, fps = 60, low = 0, last = 0, dropped = [];
   const emit = (persist = true) => { if (persist) save(userSet); onChange?.({ ...st }); };
   const userSet = { ...saved }; // auto-quality drops last for this session only; only your own choices are saved

@@ -24,7 +24,7 @@ for (const lv of LEVELS) {
       const miss = rnd() < missRate, lane = miss ? (rows[s].clear + 1) % 3 : rows[s].clear, before = j.inLoop();
       const r = j.press(s, lane); presses++;
       assert.equal(r.hit, !miss);
-      if (miss) { assert.equal(r.ball.state, 'missed'); assert.equal(r.released.length, 0); assert.deepEqual(j.inLoop(), before); continue; }
+      if (miss) { assert.equal(r.ball.state, 'missed'); assert.equal(r.released.length, 0); assert.deepEqual(r.dropped, before, 'a miss drops every ball in hand'); assert.equal(j.inLoop().length, 0); for (const d of before) assert.equal(d.state, 'dropped'); continue; }
       const loop = j.inLoop(); assert.ok(loop.length <= caps[s], `${lv.id}: loop ${loop.length} over cap ${caps[s]} at ${s}`);
       for (const rel of r.released) { assert.equal(rel.state, 'released'); assert.ok(rel.t < s, 'the oldest ball is released first'); assert.ok(!loop.includes(rel)); }
       assert.deepEqual(loop.map(b => b.t), [...loop.map(b => b.t)].sort((a, b) => a - b), 'loop is in catch order');

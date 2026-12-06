@@ -1,7 +1,7 @@
 // Juggle rules for the clown stage, no graphics.
 // Every step (one note) has one ball falling from the sky to a lane. The right key catches it and adds it to the juggling loop.
 // The loop holds up to `cap` balls (2 at the start, more as the song gets busier, at most 6). When it is full, the oldest ball is released backwards. A release is not a miss.
-// A wrong key leaves the ball to hit the floor: that is the only miss.
+// A wrong key is the only miss: that ball hits the floor and the clown loses every ball in his hands.
 
 export const BALL_COLORS = ['#e63946', '#2f7fe0', '#ff8a1f', '#3dcf6e', '#8a4fe0', '#ffd34d'];
 
@@ -41,9 +41,9 @@ export function createJuggler({ clearLane, n, lanes, capAt = () => 6 }) {
 
   /** Judge a press at `step` in `lane`. Returns what happened so the world can animate it. */
   function press(step, lane) {
-    const b = ball(step), hit = lane === clearLane(step), out = { step, lane, hit, ball: b, released: [] };
+    const b = ball(step), hit = lane === clearLane(step), out = { step, lane, hit, ball: b, released: [], dropped: [] };
     if (!b) return out;
-    if (!hit) { b.state = 'missed'; return out; }
+    if (!hit) { b.state = 'missed'; for (const d of loop) d.state = 'dropped'; out.dropped = loop; loop = []; return out; }
     b.state = 'loop'; loop.push(b);
     while (loop.length > Math.max(1, capAt(step))) { const r = loop.shift(); r.state = 'released'; out.released.push(r); }
     return out;
