@@ -14,8 +14,8 @@ Value: how much it changes what you see or feel when you play.
 | # | Item | Effort | Perf cost | Risk | Value | Needs |
 |---|------|--------|-----------|------|-------|-------|
 | Q1 | Reject list and fame order (done) | S | 0 | low | high | none |
-| Q2 | FPS meter plus per-effect toggles in pause menu | S | 0 | low | high | none |
-| Q3 | Auto-quality: drop weather and film when FPS under 40 | S | 0 (saves) | low | high | Q2 |
+| Q2 (done) | FPS meter plus per-effect toggles in pause menu | S | 0 | low | high | none |
+| Q3 (done) | Auto-quality: drop weather and film when FPS under 40 | S | 0 (saves) | low | high | Q2 |
 | Q4 | Saved best score per song | S | 0 | low | med | none |
 | Q5 | 10 more famous public-domain songs (see list) | S each | 0 | low | high | abc2chart |
 | Q6 | Santa and reindeer on the road for Jingle Bells (road first, sky later) | M | low | low | med | character interface |
@@ -25,7 +25,7 @@ Value: how much it changes what you see or feel when you play.
 ## Engine work (build in this order)
 | # | Item | Effort | Perf cost | Risk | Value | Needs |
 |---|------|--------|-----------|------|-------|-------|
-| E0 | Safety net: `tools/test-all.mjs`, golden snapshot of every chart | M | 0 | low | high | none |
+| E0 (done) | Safety net: `tools/test-all.mjs`, golden snapshot of every chart | M | 0 | low | high | none |
 | E1 | Song format v1 (notes, chords, bars, tempo, credit) and loader | M | 0 | low | high | E0 |
 | E2 | Mode interface (`init/step/render/dispose`); Lane Drive becomes one mode | L | 0 | med | very high | E1 |
 | E3 | Analyser: notes to chords, sections, energy, hand split | L | 0 | med | high | E1 |

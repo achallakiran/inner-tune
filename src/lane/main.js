@@ -8,6 +8,7 @@ import { buildRows, createRun } from './engine.js';
 import { createLaneWorld } from './world/world.js';
 import { createPiano } from './ui/piano.js';
 import { createHud } from './ui/hud.js';
+import { createPerf, FEATURES } from './perf.js';
 
 const params = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const SEED = 7, level = levelById(params.get('level')), chart = (await level.load()).default;
@@ -16,9 +17,20 @@ const ROWOPTS = n => ({ lanes: n, seed: SEED, bars: level.bars, hard: level.hard
 let mode = params.get('mode') === 'time' ? 'time' : 'points', started = false;
 
 let weather, dbgRows = [];
+const perf = createPerf({ onChange: applyFx });
+let lastFx = {};
+function applyFx(f = perf.state) {
+  if (f.sharp !== lastFx.sharp) { world.setPixelRatio(f.sharp ? Math.min(devicePixelRatio || 1, 2) : 1); if (started) rebuild(); }
+  if (f.weather !== lastFx.weather) mkWeather();
+  document.body.classList.toggle('nofx', !f.look);
+  syncFxChips?.(f); lastFx = { ...f };
+}
+let syncFxChips = null;
 const newRun = () => { dbgRows = buildRows(chart, ROWOPTS(lanes)); return createRun(dbgRows, { mode }); };
 const world = createLaneWorld($('world'), { palette: params.get('pal') ?? level.palette, carColor: level.carColor, character: params.get('char') ?? level.character ?? 'car', bend: +(params.get('bend') ?? -1), seed: SEED });
-weather = createWeather(world, wx, { film: !!level.film });
+let wxKinds = wx;
+const mkWeather = () => { weather?.dispose(); weather = createWeather(world, perf.state.weather ? wxKinds : [], { film: !!level.film }); if (typeof shape === 'function' && started) { const { W, H, KH } = shape(); weather.resize(W, H - KH); } };
+mkWeather();
 const hud = createHud($('hud'));
 let run = null, lanes = 0;
 
@@ -94,7 +106,7 @@ let paused = false, pausedAt = 0;
 function setPaused(on) {
   if (!started || !run || run.finished || on === paused) return;
   paused = on; $('pause').style.display = on ? 'flex' : 'none';
-  if (on) pausedAt = performance.now();
+  perf.pause(); if (on) pausedAt = performance.now();
   else if (run.state.startedAt != null) { run.state.startedAt += performance.now() - pausedAt; }
 }
 $('pauseBtn').onclick = () => setPaused(true);
@@ -105,7 +117,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) setPa
 createSongPicker($('pSong'), visible(), level.id, id => goLevel(id));
 createChips($('pMode'), [['points', 'Points'], ['time', 'Best Time']], mode, m => { setMode(m); run = newRun(); rebuild(); setPaused(false); });
 createChips($('pChar'), [['car', 'Car'], ['bike', 'Bike']], params.get('char') ?? level.character ?? 'car', c => goLevel(level.id, { char: c, mode }));
-createChips($('pWx'), WEATHER_KINDS.map(k => [k, weatherLabel(k)]), weather.kinds, ks => { weather.dispose(); weather = createWeather(world, ks, { film: !!level.film }); const { W, H, KH } = shape(); weather.resize(W, H - KH); }, { multi: true });
+createChips($('pWx'), WEATHER_KINDS.map(k => [k, weatherLabel(k)]), weather.kinds, ks => { wxKinds = ks; mkWeather(); }, { multi: true });
+const fxItems = [...FEATURES, ['meter', 'FPS'], ['auto', 'Auto']];
+createChips($('pFx'), fxItems, fxItems.map(f => f[0]).filter(k => perf.state[k]), ks => { for (const [k] of fxItems) perf.set(k, ks.includes(k)); }, { multi: true });
+syncFxChips = f => document.querySelectorAll('#pFx button').forEach(b => b.classList.toggle('on', !!f[b.dataset.v]));
 function setMode(m) { mode = m; $('mPoints').classList.toggle('on', m === 'points'); $('mTime').classList.toggle('on', m === 'time'); }
 $('mPoints').onclick = () => setMode('points'); $('mTime').onclick = () => setMode('time'); setMode(mode);
 $('go').onclick = () => { unlockAudio(); started = true; run = newRun(); rebuild(); $('start').style.display = 'none'; $('pauseBtn').style.display = 'block'; };
@@ -115,7 +130,7 @@ if (params.has('go')) { setTimeout(() => $('go').click(), 0); }
 addEventListener('resize', () => rebuild());
 addEventListener('orientationchange', () => setTimeout(rebuild, 200));
 world.onContact(ev => { weather.accent(ev.hard ? 2 : .6); if (ev.strength) navigator.vibrate?.(ev.hard ? [40, 30, 60] : 15); });
-rebuild(true);
-(function loop(now) { if (!paused) { world.update(now); weather.update(Math.min(.05, (now - (loop.t || now)) / 1000)); } loop.t = now; world.render(); hud.update(run, now); requestAnimationFrame(loop); })(performance.now());
+rebuild(true); applyFx();
+(function loop(now) { if (!paused) { perf.tick(now); world.update(now); weather.update(Math.min(.05, (now - (loop.t || now)) / 1000)); } loop.t = now; world.render(); hud.update(run, now); requestAnimationFrame(loop); })(performance.now());
 
 window.__lane = { world, get rows() { return dbgRows; }, get run() { return run; }, press(l) { const el = document.querySelector(`[data-lane="${l}"]`); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); } };

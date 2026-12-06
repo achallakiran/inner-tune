@@ -91,3 +91,9 @@ vendor/three/         three.js r170 (MIT) bundled locally for offline / Capacito
 **Menus.** Comic-style start card and pause menu (Bangers font, SIL OFL). Pause with the button at the top, `Esc`, or by leaving the tab: change song, mode, car or bike, and toggle weather live. The clock stops while paused. Menu code: `src/lane/ui/menu.js`.
 
 **Weather mods.** Each weather is one small file in `src/lane/fx/kinds/` (rain, snow, wind, fog, lightning, stars, clouds, fireflies, petals). To add one: write `{ label, fog?, create(ctx) → { update(dt), accent?() } }` and add a line to `kinds/index.js`; it then appears in the pause menu and works in `?wx=`. Levels can also set `look:'dream'` (soft glow + pastel haze) or `film:true`.
+
+## Tests
+`node tools/test-lane.mjs`, `node tools/test-physics.mjs`, `node tools/test-all.mjs` (every level, 3 and 5 lanes, golden snapshot in tests/golden.json; add `--update` after an intended change).
+
+## Performance switches
+Pause menu, Effects row: Sharp (full pixel ratio), Weather, Film/Glow, FPS meter, Auto. Auto turns the costliest effect off when FPS stays under 40 for 3 seconds (this session only). Your own choices are saved.

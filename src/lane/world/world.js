@@ -129,6 +129,7 @@ export function createLaneWorld(canvas, { palette = 'forest', bend = -1, carColo
     /** Called with every physics contact: { kind, fx, hard, strength, ... }. Haptics and sound hook in here. */
     onContact(fn) { contactListeners.push(fn); },
     carPosition() { return new THREE.Vector3(body.state.x, body.state.y, body.state.z); },
+    setPixelRatio(r) { renderer.setPixelRatio(r); },
     stats() { return { ...renderer.info.render, geometries: renderer.info.memory.geometries, chunks: S.chunks.size, rows: S.rowGroups.size }; },
     update(now = performance.now()) {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
