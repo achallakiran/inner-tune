@@ -16,6 +16,10 @@ const { stage, buildScene, chart } = await loadStage(params.get('stage') ?? 'moo
 const world = buildScene(core, stage);
 const keys = createKeys($('keys'));
 const bubble = createBubble($('bubble'));
+document.title = `Inner Tune — ${stage.title}`;
+$('stageName').textContent = `play test · ${stage.title}`;
+$('end').querySelector('.t').textContent = stage.title;
+$('end').querySelector('.s').textContent = stage.endText ?? '';
 const song = createConductor(chart, params.has('full') ? null : stage.cut);
 
 // Idle escalation (seconds since the last note): the world freezes (no bubble), he looks at you,
@@ -45,6 +49,7 @@ window.addEventListener('pointerdown', e => {
   const step = song.peek();
   if (!keys.hits(step.c, e.clientX, e.clientY)) { keys.ripple(e.clientX, e.clientY, 'miss'); return; }
   const r = song.play(now);
+  if (r === 'hit') world.tap?.(step.c);
   keys.ripple(e.clientX, e.clientY, r === 'hit' ? 'hit' : 'miss');
   if (r === 'hit') {
     play.flashAt = now;
@@ -125,14 +130,16 @@ function frame(now) {
   const storyTarget = params.has('s') ? clamp(+params.get('s')) : song.progress();   // ?s=0.6 previews a story moment
   play.story += (storyTarget - play.story) * (1 - Math.exp(-dt * 2));
   if (song.finished && play.story > 0.999) play.story = 1;
-  const out = world.update(play.worldTime, dt, play.tod, react, play.story);
+  const cellsNow = song.finished ? [] : [0, 1, 2, 3].map(o => song.peek(o)?.c);
+  const out = world.update(play.worldTime, dt, play.tod,
+    { ...react, speed: play.speed, gap: song.peek()?.gap, cells: cellsNow, ready: song.readiness(now) }, play.story);
   core.render(play.worldTime);
 
   // keys: colour follows the story; they dim while he is talking to you, and vanish at the end
   keys.state.colour = out.keyColour;
   const fadeTo = !ui.showKeys || song.finished ? 0 : level >= 2 ? 0.45 : 1;
   keys.state.fade += (fadeTo - keys.state.fade) * (1 - Math.exp(-dt * 4));
-  const cells = [0, 1, 2, 3].map(o => song.peek(o)?.c);
+  const cells = cellsNow;
   keys.draw(now, cells, song.readiness(now), play.flashAt);
 
   storyBeats();

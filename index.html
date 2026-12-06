@@ -21,9 +21,10 @@
 <canvas id="world"></canvas>
 <canvas id="keys"></canvas>
 <div id="panel" class="panel folded">
-  <div class="row head"><span class="brand">Inner Tune</span><span class="sub">play test · Moonlight Lake</span><button id="fold" aria-label="Show panel">+</button></div>
+  <div class="row head"><span class="brand">Inner Tune</span><span class="sub" id="stageName">play test</span><button id="fold" aria-label="Show panel">+</button></div>
   <div class="body">
     <div class="row"><label for="tod">Story</label><input id="tod" type="range" min="0" max="1000" value="0"><span id="todLabel" class="val">bar 1</span></div>
+    <div class="row btns"><a class="chip" href="?stage=moonlight-lake">Moonlight Lake</a><a class="chip" href="?stage=night-drive">Night Drive</a></div>
     <div class="row btns">
       <button id="follow" class="on">Follow song</button>
       <button id="restart">Restart</button>

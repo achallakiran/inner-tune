@@ -16,6 +16,16 @@ with the music. Stop playing and the world stops — and its character lets you 
 - Panel (**+**): **Story** slider overrides the lighting, **Follow song**, **Restart**, **Keys**, **Glow**.
 - URL options: `?full`, `?t=0.5` lighting, `?s=0.66` story moment, `?idle=25` idle reaction at 25 s, `?nokeys`.
 
+## Second stage (prototype): Night Drive
+
+Open the panel (**+**) and pick **Night Drive**, or use `?stage=night-drive`. Music: the finale of the Moonlight Sonata (bars 1-40 and a closing chord, steady 132 bpm).
+
+- The road and car are on the left; the 3×3 keys are a map of the road patch around the car. **Column = lane, row = distance** (top = far ahead).
+- Tap the bright key and the car glides to that spot on the beat. Each tap also sets off that beat's arpeggio flourish, so the movement, the sound and the tap are one thing. The three fainter glows on the road are the next spots.
+- Tempo drives the world: the road speed, the lamps and the field of view follow the song's tempo. Stop, and the road freezes and the car honks.
+- Night turns to dawn as you play; the key colour goes from cyan to warm white.
+- `tools/ly2chart.py ... --every 1/4` is the beat mode used for this chart (one tap per beat; the rest of the beat plays on its own).
+
 ## Structure
 
 ```
@@ -54,8 +64,8 @@ vendor/three/         three.js r170 (MIT) bundled locally for offline / Capacito
 
 ## Credits
 
-- Moonlight Sonata, 1st movement (Beethoven, public domain). The chart is generated from the Mutopia Project edition
+- Moonlight Sonata, 1st and 3rd movements (Beethoven, public domain). The charts are generated from the Mutopia Project edition
   Mutopia-2007/02/11-276, typeset by Stewart Holmes, licensed CC BY-SA 2.5 (https://www.mutopiaproject.org).
-  The source score is in `tools/scores/moonlight1.ly`.
+  The source scores are in `tools/scores/moonlight1.ly` and `moonlight3.ly` (3rd movement typeset by Chris Sawer and Stewart Holmes).
 - Press Start 2P font by CodeMan38, SIL Open Font License (`fonts/PressStart2P-LICENSE.txt`).
 - three.js r170, MIT licence (`vendor/three/LICENSE`).

@@ -57,3 +57,5 @@ html, body { height: 100%; overflow: hidden; background: #070b1c; color: #faeeda
 .endcard .s { font-size: 10px; opacity: .75; margin-bottom: 22px; }
 .endcard button { font-family: inherit; font-size: 11px; color: #1b1420; background: #fad796; border: 0; padding: 10px 14px;
   box-shadow: 0 0 0 4px #1b1420; }
+
+.panel .chip { color: #e8ecf8; text-decoration: none; font-size: 12px; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.08); }

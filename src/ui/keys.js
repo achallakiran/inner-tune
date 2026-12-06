@@ -71,7 +71,7 @@ export function createKeys(canvas) {
     }
     state.ripples = state.ripples.filter(r => now - r.t < 600);
     for (const r of state.ripples) {
-      const k = (now - r.t) / (r.kind === 'hit' ? 600 : 320);
+      const k = Math.max(0, now - r.t) / (r.kind === 'hit' ? 600 : 320);
       if (k > 1) continue;
       ctx.strokeStyle = r.kind === 'hit' ? `rgba(${state.colour},${1 - k})` : `rgba(255,255,255,${0.3 * (1 - k)})`;
       ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(r.x, r.y, 8 + k * (r.kind === 'hit' ? 40 : 18), 0, Math.PI * 2); ctx.stroke();

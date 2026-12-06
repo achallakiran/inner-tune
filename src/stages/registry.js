@@ -11,6 +11,17 @@ export const STAGES = [
       return { stage: stage.default, buildScene: scene.buildScene, chart: chart.default };
     },
   },
+  {
+    id: 'night-drive',
+    load: async () => {
+      const [stage, scene, chart] = await Promise.all([
+        import('./night-drive/stage.js'),
+        import('./night-drive/scene.js'),
+        import('./night-drive/chart.js'),
+      ]);
+      return { stage: stage.default, buildScene: scene.buildScene, chart: chart.default };
+    },
+  },
 ];
 
 export async function loadStage(id) {
