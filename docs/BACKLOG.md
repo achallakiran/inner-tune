@@ -30,8 +30,8 @@ Value: how much it changes what you see or feel when you play.
 | E2 (done) | Mode interface (`init/step/render/dispose`); Lane Drive becomes one mode | L | 0 | med | very high | E1 |
 | E3 | Analyser: notes to chords, sections, energy, hand split | L | 0 | med | high | E1 |
 | E4 | Stage director: seeded randomiser picks rules per section; constraints later | M | 0 | low | high | E3 |
-| E5 | Skin layer: palette, props, character, weather as one StageSpec | M | 0 | med | high | E2 |
-| E6 | Stage mode: no road, free background, one character, props on the beat | L | med | med | very high | E2, E5 |
+| E5 (started: skin registry + space skin) | Skin layer: palette, props, character, weather as one StageSpec | M | 0 | med | high | E2 |
+| E6 (done, space skin) | Stage mode: no road, free background, one character, props on the beat | L | med | med | very high | E2, E5 |
 | E7 | Perf budget service: per-frame timing, feature tiers, auto-disable | M | 0 (saves) | low | very high | Q2 |
 
 ## Stage modes (each is a skin on E6, so cheap once E6 exists)
@@ -50,3 +50,11 @@ Value: how much it changes what you see or feel when you play.
 
 ## Suggested next picks
 Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
+
+## Session 3 result
+- Stage mode (`?game=stage&skin=space`): the same course rows drawn without a road; hazards are instanced (23 draw calls, ~6k triangles in landscape).
+- Space skin: starfield, nebulae, ringed planet, lane strips, dust, ship, asteroids (hard) and ice or debris (soft), hit sparks.
+- Skin registry (`src/engine/skins.js`) and shared rows mode (`src/modes/rows.js`): Lane Drive and stage use one implementation.
+- Space echo: Sound row in the pause menu (feedback delay plus long reverb), saved on the device.
+- Pause menu has a Stage row (Road or Space) and scrolls on short screens.
+- Playing every row gives the same score in stage and lane mode (checked by `tools/browser/playthrough.py`).

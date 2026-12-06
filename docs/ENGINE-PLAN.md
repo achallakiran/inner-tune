@@ -164,3 +164,9 @@ Listed without a preferred answer. Each changes scope. Items 1 and 2 are now dec
 - Checked: golden snapshot (61 songs), scripted play-through state on 8 songs in portrait and landscape, screenshot diffs of start, play-strip and pause screens.
 - One intended difference: weather now shows on the start screen (before, it was only sized after the first tap).
 - Still to move: lane files remain under `src/lane/` (engine, world, ui, fx) and are imported by the mode; they move when a second mode needs to share them.
+
+## Session 3 result (stage mode and skins)
+- `src/modes/rows.js`: shared mode for any world that draws the course rows; `lane` and `stage` are two worlds on it.
+- `src/modes/stage/world.js` and `src/skins/space.js`; registry in `src/engine/skins.js`.
+- Clown (Session 4) will be a second skin with its own world behaviour: the unicycle rolls to the lane, balls juggle in a cascade, no hazards. It needs a world that treats rows as ball throws, so expect to extend the world contract then.
+- Weather: stage skins set their own default weather (space: none).

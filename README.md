@@ -103,3 +103,6 @@ Pause menu, Effects row: Sharp (full pixel ratio), Weather, Film/Glow, FPS meter
 
 ## Which build am I playing?
 The start card and pause menu end with a "Build: ..." line (label and IST time). `node tools/stamp.mjs "label"` updates it; run it before each push.
+
+## Stage mode and skins
+`?game=stage&skin=space` (or pause menu, Stage row). A skin is `registerSkin({id, label, weather?, build(THREE, ctx)})` in `src/skins/`; see `src/skins/space.js`. Browser checks live in `tools/browser/`.

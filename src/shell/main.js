@@ -4,7 +4,7 @@
 import { LEVELS, levelById } from '../lane/levels.js';
 import { createWeather, WEATHER_KINDS, weatherLabel } from '../lane/fx/weather.js';
 import { createSongPicker, createChips } from '../lane/ui/menu.js';
-import { unlockAudio } from '../core/audio.js';
+import { unlockAudio, setEcho, isEcho } from '../core/audio.js';
 import { loadSong } from '../engine/song.js';
 import { getMode } from '../engine/registry.js';
 import '../modes/index.js';
@@ -13,9 +13,8 @@ import { createPerf, FEATURES } from '../lane/perf.js';
 
 const params = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const SEED = 7, level = levelById(params.get('level')), song = await loadSong(level);
-const wx = (params.get('wx') ?? (level.weather || []).join(',')).split(',').filter(Boolean);
 let mode = params.get('mode') === 'time' ? 'time' : 'points';
-let paused = false, wxKinds = wx, weather, syncFxChips = null, lastFx = {};
+let paused = false, wxKinds = [], weather, syncFxChips = null, lastFx = {};
 
 const NO_WEATHER = { kinds: [], resize() {}, update() {}, accent() {}, dispose() {} };
 const perf = createPerf({ onChange: applyFx });
@@ -23,6 +22,8 @@ const inst = getMode(params.get('game') ?? level.mode ?? 'lane').create({
   level, song, params, seed: SEED, els: { world: $('world'), piano: $('piano'), hud: $('hud') },
   onFinish: res => { $('endT').textContent = res.big; $('endS').textContent = res.small; $('end').style.display = 'flex'; },
 });
+const wx = (params.get('wx') ?? (inst.defaultWeather ?? level.weather ?? []).join(',')).split(',').filter(Boolean);
+wxKinds = wx;
 function mkWeather() {
   weather?.dispose();
   weather = inst.host ? createWeather(inst.host, perf.state.weather ? wxKinds : [], { film: !!level.film }) : NO_WEATHER;
@@ -78,6 +79,9 @@ createChips($('pChar'), [['car', 'Car'], ['bike', 'Bike']], params.get('char') ?
 createChips($('pWx'), WEATHER_KINDS.map(k => [k, weatherLabel(k)]), weather.kinds, ks => { wxKinds = ks; mkWeather(); }, { multi: true });
 const fxItems = [...FEATURES, ['meter', 'FPS'], ['auto', 'Auto']];
 createChips($('pFx'), fxItems, fxItems.map(f => f[0]).filter(k => perf.state[k]), ks => { for (const [k] of fxItems) perf.set(k, ks.includes(k)); }, { multi: true });
+createChips($('pSnd'), [['echo', 'Space echo']], isEcho() ? ['echo'] : [], ks => setEcho(ks.includes('echo')), { multi: true });
+const curGame = params.get('game') ?? level.mode ?? 'lane';
+createChips($('pStage'), [['lane', 'Road'], ['space', 'Space']], curGame === 'stage' ? (params.get('skin') ?? level.skin ?? 'space') : 'lane', v => v === 'lane' ? goLevel(level.id, { game: null, skin: null }) : goLevel(level.id, { game: 'stage', skin: v }));
 syncFxChips = f => document.querySelectorAll('#pFx button').forEach(b => b.classList.toggle('on', !!f[b.dataset.v]));
 function setMode(m) { mode = m; $('mPoints').classList.toggle('on', m === 'points'); $('mTime').classList.toggle('on', m === 'time'); inst.setScoring(m); }
 $('mPoints').onclick = () => setMode('points'); $('mTime').onclick = () => setMode('time'); setMode(mode);
