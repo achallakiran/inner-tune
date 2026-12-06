@@ -1,16 +1,18 @@
-// The clown stage world: a big clown on a unicycle, white background, balls juggled in a cascade (see juggle.js).
-// Same API as the road world so the shared rows mode drives it. Rows are only read for their clear lane: there are no hazards here.
+// The clown stage world: a big clown on a unicycle, white stage. A ball falls from the sky for every note; the right key rolls him under it
+// and he catches it into a juggling loop of up to 6 balls (see juggle.js). When the loop is full the oldest ball is released backwards.
+// Same API as the road world so the shared rows mode drives it. Rows are only read for their clear lane and bar: there are no hazards here.
 import * as THREE from 'three';
 import { registerSkin } from '../../engine/skins.js';
 import { buildClown, poseArm, ballMesh, ARM } from './model.js';
-import { createJuggler, BALL_COLORS } from './juggle.js';
+import { createJuggler, rampCaps, BALL_COLORS } from './juggle.js';
 
 registerSkin({ id: 'clown', label: 'Clown', weather: [] });
 
-const LANEW = 3.2, KEY = 0.92;           // the wheel touches the ground this far down the view
+const LANEW = 3.2, KEY = 0.92, FALL = 2.6, OMEGA = 2.7, SLOTS = 16;
 const ease = t => t * t * (3 - 2 * t), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 
-export function createClownWorld(canvas, { seed = 7 } = {}) {
+export function createClownWorld(canvas, { seed = 7, maxBalls = 6 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 1, 400);
@@ -24,19 +26,19 @@ export function createClownWorld(canvas, { seed = 7 } = {}) {
   const blob = new THREE.Mesh(disc, shadowMat); blob.rotation.x = -Math.PI / 2; blob.position.y = .005; scene.add(blob);
 
   const C = buildClown(); scene.add(C.rig);
-  const ballPool = BALL_COLORS.map(c => ballMesh(c));                        // one mesh per colour; at most one ball of a colour is out at a time
-  const bShadow = Array.from({ length: 8 }, () => { const m = new THREE.Mesh(disc, shadowMat); m.rotation.x = -Math.PI / 2; m.position.y = .006; m.visible = false; scene.add(m); return m; });
-  for (const b of ballPool) { b.visible = false; scene.add(b); }
+  const slots = Array.from({ length: SLOTS }, (_, i) => { const m = ballMesh(BALL_COLORS[i % 6]); m.visible = false; scene.add(m); return m; });
+  const bShadow = Array.from({ length: 5 }, () => { const m = new THREE.Mesh(disc, shadowMat); m.rotation.x = -Math.PI / 2; m.position.y = .006; m.visible = false; scene.add(m); return m; });
   const ringMat = [new THREE.MeshBasicMaterial({ color: BALL_COLORS[0], transparent: true, opacity: .9 }), new THREE.MeshBasicMaterial({ color: BALL_COLORS[1], transparent: true, opacity: .9 })];
   const rings = [0, 1].map(i => { const m = new THREE.Mesh(new THREE.RingGeometry(.82, 1, 28), ringMat[i]); m.rotation.x = -Math.PI / 2; m.position.y = .01; scene.add(m); return m; });
   const conf = { n: 90, life: 0, pos: new Float32Array(270), vel: new Float32Array(270), col: new Float32Array(270) };
   conf.pts = new THREE.Points((() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(conf.pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(conf.col, 3)); return g; })(), new THREE.PointsMaterial({ size: 6, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0, depthWrite: false }));
   conf.pts.frustumCulled = false; scene.add(conf.pts);
 
-  const S = { lanes: 0, hw: 4.8, rows: [], n: 0, index: 0, P: 0, vP: 0, lane: 1, x: 0, vx: 0, cs: 1, H: 6, topY: 8, hand: { L: 0, R: 0 }, catchTimer: { L: 9, R: 9 }, oops: 0, streak: 0, wob: 0, bounces: [], hit: new Map(),
+  const S = { lanes: 0, hw: 4.8, rows: [], caps: [], n: 0, index: 0, P: 0, vP: 0, lane: 1, x: 0, vx: 0, cs: 1, H: 6, topY: 8, theta: 0, catchTimer: { L: 9, R: 9 }, oops: 0, streak: 0, wob: 0, bounces: [], rel: [], vis: new Map(),
     fit: { W: 390, H: 844, KH: 200, LWpx: 390 } };
   const laneX = l => -S.hw + LANEW * (l + .5), listeners = [], emit = ev => listeners.forEach(fn => fn(ev));
   const J = { j: null }, brnd = (a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(seed + 11);
+  const R0 = () => .36 * S.cs * 1.15, loopAmp = () => ARM.idle[0] * S.cs, loopLow = () => ARM.idle[1] * S.cs, loopHigh = () => S.cs * 1.7;
 
   function fitCamera() {
     const { W, H, KH, LWpx } = S.fit, RH = H - KH;
@@ -48,38 +50,28 @@ export function createClownWorld(canvas, { seed = 7 } = {}) {
     let dy = 0;
     for (let i = 0; i < 6; i++) { camera.setViewOffset(W, RH, 0, dy, W, RH); camera.updateMatrixWorld(true); dy += proj(0, 0, 0)[1] - RH * KEY; }
     camera.setViewOffset(W, RH, 0, dy, W, RH);
-    const pxPerUnit = LWpx / (S.lanes * LANEW), unitPx = (proj(1, 0, 0)[0] - proj(0, 0, 0)[0]) || pxPerUnit;
-    S.cs = clamp(.46 * RH / (unitPx * 4.3), .5, 3);                       // the clown is about 45% of the view tall
+    const unitPx = (proj(1, 0, 0)[0] - proj(0, 0, 0)[0]) || 1;
+    S.cs = clamp(.42 * RH / (unitPx * 4.3), .5, 3);                       // the clown is about 40% of the view tall, leaving a tall sky
     C.rig.scale.setScalar(S.cs);
-    let lo2 = 0, hi2 = 80; for (let i = 0; i < 30; i++) { const m = (lo2 + hi2) / 2; (proj(0, m, 0)[1] > RH * .1) ? lo2 = m : hi2 = m; }
-    S.topY = lo2; S.H = Math.max(S.cs * 4.6, S.topY * .93);
-    for (const b of ballPool) b.scale.setScalar(.36 * S.cs * 1.15);
-    blob.scale.set(.8 * S.cs, .8 * S.cs * .8, 1);
+    let lo2 = 0, hi2 = 80; for (let i = 0; i < 30; i++) { const m = (lo2 + hi2) / 2; (proj(0, m, 0)[1] > RH * .06) ? lo2 = m : hi2 = m; }
+    S.topY = lo2; S.H = S.cs * 4.75;
     lines.clear();
     for (let l = 0; l <= S.lanes; l++) { const x = -S.hw + LANEW * l, m = new THREE.Mesh(new THREE.PlaneGeometry(.06, 40), new THREE.MeshBasicMaterial({ color: '#dcdce6' })); m.rotation.x = -Math.PI / 2; m.position.set(x, .002, -16); lines.add(m); }
   }
 
   function startJuggler(start) {
-    J.j = createJuggler({ clearLane: i => S.rows[i]?.clear ?? 0, n: S.n, lanes: S.lanes }); J.j.reset(start);
-    S.hit.clear(); S.bounces.length = 0; S.streak = 0; S.oops = 0;
+    J.j = createJuggler({ clearLane: i => S.rows[i]?.clear ?? 0, n: S.n, lanes: S.lanes, capAt: i => S.caps[Math.min(i, S.n - 1)] ?? 2 }); J.j.reset(start);
+    S.vis.clear(); S.bounces.length = 0; S.rel.length = 0; S.streak = 0; S.oops = 0;
   }
-  const handPos = side => ({ x: S.x + (side === 'L' ? -1 : 1) * ARM.idle[0] * S.cs, y: ARM.idle[1] * S.cs });
-
-  // where a ball is when the world has eased to progress P (continuous step index)
-  function ballPos(b, P) {
-    const t = b.t, tx = laneX(S.rows[t]?.clear ?? 1), H = S.H, r = .36 * S.cs * 1.15;
-    if (b.state === 'caught') { const s = clamp((P - t) / .5); if (s >= 1) return null; const h = handPos(b.hand); return { x: tx + (h.x - tx) * ease(s), y: H + (h.y - H) * ease(s) * ease(s) }; }
-    if (b.state === 'missed') return null;
-    if (b.origin) {
-      const w = clamp((P - (t - 1.5)) / 1.5), o = b.ox ?? laneX(b.origin.lane), oy = b.oy ?? ARM.idle[1] * S.cs;
-      if (P < t - 1.5) return { x: o, y: oy };
-      return { x: o + (tx - o) * ease(w), y: oy + (H - oy) * Math.sin(w * Math.PI / 2) };
-    }
-    const w = clamp((P - (t - 1.4)) / 1.4); if (P < t - 1.4) return null;
-    return { x: tx, y: S.topY + r * 3 + (H - S.topY - r * 3) * Math.sin(w * Math.PI / 2) };
+  // loop position for a phase: a flattened figure of eight above the clown (higher on the left-to-right pass, lower on the way back)
+  function loopPos(ph) { const c = Math.cos(ph), k = c > 0 ? 1 : .55; return { x: S.x + Math.sin(ph) * loopAmp(), y: loopLow() + c * c * k * loopHigh() }; }
+  // a ball still falling: where it is when the world has eased to progress P
+  function fallPos(t, P) {
+    if (P < t - FALL) return null;
+    const w = clamp((P - (t - FALL)) / FALL), y0 = S.topY + R0() * 3;
+    return { x: laneX(S.rows[t]?.clear ?? 1), y: y0 + (S.H - y0) * Math.sin(w * Math.PI / 2) };
   }
-
-  const bounceOf = (b, p) => { S.bounces.push({ color: b.color, x: p.x, y: p.y, vy: 0, vx: (brnd() - .5) * 5, life: 1.6, hops: 0 }); };
+  const posOf = v => { const p = loopPos(v.ph ?? 0), b = ease(clamp(v.blend)); return { x: v.cx + (p.x - v.cx) * b, y: v.cy + (p.y - v.cy) * b }; };
   function burst(n, y) {
     conf.life = 1; conf.pts.material.opacity = 1;
     for (let i = 0; i < n; i++) { const c = new THREE.Color(BALL_COLORS[i % 6]); conf.pos.set([S.x, y, 1], i * 3); conf.col.set([c.r, c.g, c.b], i * 3); const a = brnd() * 6.283, s = 4 + brnd() * 9; conf.vel[i * 3] = Math.cos(a) * s; conf.vel[i * 3 + 1] = 5 + brnd() * 10; conf.vel[i * 3 + 2] = brnd() * 3; }
@@ -90,7 +82,7 @@ export function createClownWorld(canvas, { seed = 7 } = {}) {
   const api = {
     scene, camera, defaultWeather: [], get lanes() { return S.lanes; }, get rowLength() { return 1; },
     setRows(rows, lanes) {
-      S.rows = rows; S.n = rows.length; const fresh = lanes !== S.lanes; S.lanes = lanes; S.hw = lanes * LANEW / 2; S.lane = Math.min(S.lane, lanes - 1);
+      S.rows = rows; S.n = rows.length; S.caps = rampCaps(rows, maxBalls); const fresh = lanes !== S.lanes; S.lanes = lanes; S.hw = lanes * LANEW / 2; S.lane = Math.min(S.lane, lanes - 1);
       if (fresh) fitCamera();
       S.x = laneX(S.lane); startJuggler(S.index); S.P = S.index;
     },
@@ -99,15 +91,16 @@ export function createClownWorld(canvas, { seed = 7 } = {}) {
     },
     /** The next two balls: lane and colour, for the numbered key badges. */
     preview(index) { return [0, 1].map(k => { const t = index + k, b = J.j?.get(t); return t < S.n && b && b.state === 'air' ? { lane: S.rows[t].clear, color: b.color } : null; }).filter(Boolean); },
-    drive({ index, lane, outcome = 'clear' }) {
+    drive({ index, lane }) {
       const step = index - 1, r = J.j.press(step, lane); S.index = index; S.lane = lane;
+      for (const b of r.released) { const v = S.vis.get(b.t); if (v) { const p = posOf(v); S.rel.push({ color: b.color, x: p.x, y: p.y, age: 0 }); S.vis.delete(b.t); } }
       if (r.hit) {
-        S.catchTimer[r.hand] = 0; S.streak++;
-        if (r.thrown) { const h = handPos(r.hand); r.thrown.ox = laneX(lane) + (r.hand === 'L' ? -1 : 1) * ARM.idle[0] * S.cs; r.thrown.oy = h.y; }
+        S.catchTimer[laneX(lane) >= S.x ? 'R' : 'L'] = 0; S.streak++;
+        S.vis.set(step, { cx: laneX(lane), cy: S.H, blend: 0, ph: undefined });
         if (S.streak % 8 === 0) burst(60, S.H * .5);
       } else {
         S.streak = 0; S.oops = 1.1; S.wob = 1;
-        if (r.ball) { const p = ballPos({ ...r.ball, state: 'air' }, S.index - 1); if (p) bounceOf(r.ball, p); }
+        if (r.ball) S.bounces.push({ color: r.ball.color, x: laneX(S.rows[step].clear), y: S.H, vy: 0, vx: (brnd() - .5) * 3, life: 1.8, hops: 0 });
         emit({ kind: 'miss', hard: false, strength: .5 });
       }
       J.j.prune(step);
@@ -123,42 +116,51 @@ export function createClownWorld(canvas, { seed = 7 } = {}) {
       S.vx += ((tx - S.x) * 60 - S.vx * 2 * Math.sqrt(60)) * dt; S.x += S.vx * dt;
       S.wob = Math.max(0, S.wob - dt * 1.4); S.oops = Math.max(0, S.oops - dt);
       for (const k of ['L', 'R']) S.catchTimer[k] += dt;
+      S.theta += OMEGA * dt;
 
-      // clown: roll, lean, bob, wobble
       const R = C.rig; R.position.set(S.x, 0, 0);
       R.rotation.z = clamp(-S.vx * .05, -.3, .3) + Math.sin(t * 22) * .08 * S.wob; R.position.y = Math.abs(Math.sin(t * 2.2)) * .03 * cs;
-      C.wheel.rotation.z -= S.vx * dt / (.62) ; C.happy.visible = S.oops <= 0; C.oops.visible = S.oops > 0;
+      C.wheel.rotation.z -= S.vx * dt / .62; C.happy.visible = S.oops <= 0; C.oops.visible = S.oops > 0;
 
-      // balls, in the air and bouncing
-      const used = new Set(); let si = 0;
-      const place = (color, x, y, s = 1) => { const i = BALL_COLORS.indexOf(color), b = ballPool[i]; if (used.has(i)) return; used.add(i); b.visible = true; b.position.set(x, y, .4); b.rotation.set(t * 2 + i, t * 1.5, 0); b.scale.setScalar(.36 * cs * 1.15 * s);
-        const sh = bShadow[si++ % 8]; sh.visible = true; sh.position.set(x, .006, .3); const k = clamp(1 - y / (S.H * 1.4), .25, 1); sh.scale.set(.5 * cs * k, .5 * cs * k * .8, 1); };
-      for (const b of ballPool) b.visible = false; for (const s of bShadow) s.visible = false;
-      const handUse = { L: null, R: null };
-      for (const b of J.j.air().concat([...[...Array(3).keys()].map(k => J.j.get(Math.floor(S.P) - 1 + k)).filter(x => x && x.state === 'caught')])) {
-        const p = ballPos(b, S.P); if (!p) continue; const bob = b.state === 'air' && S.P < b.t + .01 ? Math.sin(t * 3 + b.t) * .08 * cs : 0;
-        place(b.color, p.x, p.y + bob);
-        if (b.state === 'caught') handUse[b.hand] = p;
+      let si = 0, ss = 0; const rr = R0(), reach = { L: null, R: null };
+      const put = (color, x, y, z = .4, s = 1, shadow = false) => {
+        if (si >= SLOTS) return; const m = slots[si++]; m.visible = true; m.material.color.set(color); m.position.set(x, y, z); m.rotation.set(t * 2 + si, t * 1.5, 0); m.scale.setScalar(rr * s);
+        if (shadow && ss < 5) { const sh = bShadow[ss++]; sh.visible = true; sh.position.set(x, .006, z); const k = clamp(1 - y / (S.topY * 1.1), .2, 1); sh.scale.set(.55 * cs * k, .55 * cs * k * .8, 1); }
+      };
+      for (const m of slots) m.visible = false; for (const m of bShadow) m.visible = false;
+
+      // falling balls
+      for (let b = Math.max(0, S.index - 1); b <= Math.min(S.n - 1, S.index + 3); b++) {
+        const ball = J.j.get(b); if (!ball || ball.state !== 'air') continue; const p = fallPos(b, S.P); if (p) put(ball.color, p.x, p.y, .4, 1, true);
       }
-      for (let i = S.bounces.length - 1; i >= 0; i--) { const q = S.bounces[i]; q.vy -= 40 * dt; q.y += q.vy * dt; q.x += q.vx * dt; q.life -= dt; const fl = .36 * cs * 1.15;
-        if (q.y < fl) { q.y = fl; if (q.vy < 0) { q.vy = -q.vy * .55; q.hops++; if (q.hops > 3) q.vy = 0; } }
-        if (q.life <= 0) S.bounces.splice(i, 1); else place(q.color, q.x, q.y, clamp(q.life / .5)); }
+      // juggling loop: phases ease towards evenly spaced slots that keep turning
+      const lp = J.j.inLoop(), m = lp.length;
+      lp.forEach((ball, k) => {
+        const v = S.vis.get(ball.t); if (!v) return; const target = S.theta + k * 2 * Math.PI / m;
+        v.ph = v.ph === undefined ? target : v.ph + wrap(target - v.ph) * Math.min(1, dt * 7); v.blend = Math.min(1, v.blend + dt / .32);
+        const p = posOf(v); put(ball.color, p.x, p.y, .4);
+        const side = p.x >= S.x ? 'R' : 'L';
+        if (v.blend < .7) { reach[side] = p; }                                           // reaching up for a fresh catch
+        else if (p.y - loopLow() < .45 * cs && (!reach[side] || p.y < reach[side].y)) reach[side] = p;   // hand meets the ball at the bottom of its arc
+      });
+      // released balls drift backwards, rising, and shrink away
+      for (let i = S.rel.length - 1; i >= 0; i--) { const q = S.rel[i]; q.age += dt; const a = q.age / 1.5; if (a >= 1) { S.rel.splice(i, 1); continue; } put(q.color, q.x + a * 1.2 * cs, q.y + a * 1.6 * cs, .4 - a * 26, 1 - a * .6); }
+      // missed balls fall to the floor and bounce away
+      for (let i = S.bounces.length - 1; i >= 0; i--) { const q = S.bounces[i]; q.vy -= 26 * cs * dt; q.y += q.vy * dt; q.x += q.vx * dt; q.life -= dt;
+        if (q.y < rr) { q.y = rr; if (q.vy < 0) { q.vy = -q.vy * .55; q.hops++; if (q.hops > 3) q.vy = 0; } }
+        if (q.life <= 0) S.bounces.splice(i, 1); else put(q.color, q.x, q.y, .4, clamp(q.life / .5), true); }
 
-      // hands: idle pose, dip on catch, reach for the ball being caught
-      const hp = {};
+      // hands: idle pose and dip on catch, otherwise reach for the ball they are meeting
       for (const side of ['L', 'R']) {
-        const idle = ARM.idle, sx = side === 'L' ? -1 : 1, dip = S.catchTimer[side] < .35 ? Math.sin(S.catchTimer[side] / .35 * Math.PI) * .5 : 0, bob = Math.sin(t * 2.6 + (sx > 0 ? 1.7 : 0)) * .06;
+        const idle = ARM.idle, sx = side === 'L' ? -1 : 1, dip = S.catchTimer[side] < .35 ? Math.sin(S.catchTimer[side] / .35 * Math.PI) * .4 : 0, bob = Math.sin(t * 2.6 + (sx > 0 ? 1.7 : 0)) * .06;
         let hx = idle[0] * sx, hy = idle[1] + bob - dip;
-        if (handUse[side]) { hx = (handUse[side].x - S.x) / cs; hy = Math.min(hy + .2, handUse[side].y / cs - .15); if (hy < 2.6) hy = 2.6; }
-        hp[side] = [hx, hy];
-        poseArm(C.arms[side], hx, hy);
+        if (reach[side]) { hx = (reach[side].x - S.x) / cs; hy = reach[side].y / cs - .2; }
+        poseArm(C.arms[side], hx, Math.max(hy, 2.5));
       }
-      // confetti
       if (conf.life > 0) { conf.life = Math.max(0, conf.life - dt * .7); conf.pts.material.opacity = conf.life; for (let i = 0; i < conf.n; i++) { conf.vel[i * 3 + 1] -= 16 * dt; conf.pos[i * 3] += conf.vel[i * 3] * dt; conf.pos[i * 3 + 1] += conf.vel[i * 3 + 1] * dt; conf.pos[i * 3 + 2] += conf.vel[i * 3 + 2] * dt; } conf.pts.geometry.attributes.position.needsUpdate = true; }
-      // blob shadow and landing rings for the next two balls
       blob.position.x = S.x; blob.scale.set(.85 * cs, .85 * cs * .75, 1);
       const nxt = api.preview(S.index);
-      rings.forEach((r, i) => { const n = nxt[i]; r.visible = !!n; if (n) { r.position.set(laneX(n.lane), .01, 1.3 * cs); const s = (i ? .62 : .78) * cs; r.scale.set(s, s, 1); ringMat[i].color.set(n.color); } });
+      rings.forEach((r, i) => { const n = nxt[i]; r.visible = !!n; if (n) { r.position.set(laneX(n.lane), .01, .4); const s = (i ? .62 : .78) * cs; r.scale.set(s, s, 1); ringMat[i].color.set(n.color); } });
     },
     render() { renderer.render(scene, camera); },
     dispose() { renderer.dispose(); },

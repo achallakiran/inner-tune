@@ -59,8 +59,9 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 - Pause menu has a Stage row (Road or Space) and scrolls on short screens.
 - Playing every row gives the same score in stage and lane mode (checked by `tools/browser/playthrough.py`).
 
-## Session 4 result: clown stage
-- `?game=stage&skin=clown` (or the Clown chip in the Stage row): white stage, big clown on a unicycle, rolls between lanes, juggles a two-ball cascade (`src/modes/clown/`).
-- Correct press = catch and throw; wrong press = miss, ball bounces away, clown looks oops. No hazards.
-- Numbered key badges 1/2 show the next two balls; Hints chip turns them off.
-- Draw calls ~22-26. Tests: juggle, lane, physics, golden, all-levels pass. Real-phone FPS still unmeasured.
+## Session 4 result: clown stage (rebuilt as S4b)
+- `?game=stage&skin=clown` (or the Clown chip in the Stage row): white stage, big clown on a unicycle (`src/modes/clown/`).
+- A ball falls from the sky for every note, with its lane and arrival time fixed by the chart. The right key rolls him under it; he catches it into a juggling loop (figure of eight between the hands).
+- The loop holds 2 balls at the start and grows with how busy each bar is, up to 6 (`rampCaps`, deterministic). A full loop releases the oldest ball backwards; that is not a miss. A miss is only a wrong key: the ball hits the floor and bounces away.
+- Max balls chip (2/4/6, default 6) caps the ramp; numbered badges 1/2 on the keys show the next two balls; the Hints chip hides them.
+- Draw calls about 30. Tests: juggle (29 of 61 songs reach 6 balls), lane, physics, golden, all-levels pass. Real-phone FPS still unmeasured.

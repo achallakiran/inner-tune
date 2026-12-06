@@ -7,6 +7,6 @@ export const stageMode = createRowsMode({
   id: 'stage', label: 'Stage',
   makeWorld: (canvas, { level, params, seed }) => {
     const skin = params.get('skin') ?? level.skin ?? 'space';
-    return skin === 'clown' ? createClownWorld(canvas, { seed }) : createStageWorld(canvas, { skinId: skin, color: level.carColor, seed });
+    return skin === 'clown' ? createClownWorld(canvas, { seed, maxBalls: [2, 4, 6].includes(+params.get('balls')) ? +params.get('balls') : 6 }) : createStageWorld(canvas, { skinId: skin, color: level.carColor, seed });
   },
 });
