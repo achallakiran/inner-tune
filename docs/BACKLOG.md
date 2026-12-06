@@ -81,8 +81,8 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 
 ## Session 6c result: ballet formations (S6 redesign)
 - The stage is fixed. Each bar is danced in a formation chosen by `src/modes/ballet/formations.js` (seeded, so a song always gets the same dance): circle for slow bars, line for busy bars, cross-through at phrase ends. First and last bar are the circle; never three of one shape in a row (`node tools/test-formations.mjs`).
-- Circle: lane slots sit on the front arc of a ring marked on the floor, extra dancers orbit the ring around her. Line: slots on a straight line, everyone sways, extras in a back line. Cross: extras cross through the centre behind her while the slot dancers spin.
-- Two partner dancers flank her in a V and always dance the step she should be dancing, also while she stumbles it. They never block her. Obstacle dancers and set pieces are still the misses (a wrong key kicks the one in her lane aside).
-- Anyone passing in front of her turns translucent (per-dancer material opacity). Dance speed follows your press tempo.
-- Camera: front, tilted high so the row ahead reads above the row she is on. A white ring marks the clear slot of the row ahead. On phones dancers are scaled to 0.8 and only one extra dancer is shown.
-- Draw calls about 76-83, triangles 63-95k. Real-phone FPS unmeasured; next step is a lower-detail NPC if it is slow.
+- Circle: lane slots sit on the front arc of a ring marked on the floor. Line: slots on a straight line. Cross: marked with a cross.
+- Only two NPC dancers, moving in 3D alongside her: circle = they orbit her, line = they sway in a straight line either side, cross = they pass through her line, one in front and one behind. They always dance the step she should be dancing, also while she stumbles it. Obstacles are set pieces only (pillars, pedestals; soft ones are small plant pedestals). On a soft miss the nearest NPC steps in and bumps her, then is knocked aside.
+- An NPC passing in front of her turns translucent. Dance speed follows your press tempo.
+- Camera: front, tilted high so the row ahead reads above the row she is on. A white ring marks the clear slot of the row ahead. On phones dancers are scaled to 0.8.
+- Draw calls about 70-76, triangles 25-34k. Real-phone FPS unmeasured; next step is a lower-detail NPC if it is slow.

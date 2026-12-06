@@ -9,7 +9,7 @@ import { buildDancer, bakeDancer, bakeProp, voxMat, applyPose, poseAt, stumbledP
 
 registerSkin({ id: 'ballet', label: 'Ballet', weather: [] });
 
-const LANEW = 2.0, NZ = 3.2, KEYY = 0.9, RZ = 2.6, DECOR = 3, CAMY = 6.8;   // NZ: depth between the row she is on and the row ahead
+const LANEW = 2.0, NZ = 3.2, KEYY = 0.9, RZ = 2.6, CAMY = 6.8;   // NZ: depth between the row she is on and the row ahead
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => t * t * (3 - 2 * t), damp = (k, dt) => 1 - Math.exp(-k * dt);
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const HARD_SHAPE = { ditch: 'pillar', log: 'pillar', car: 'pillar', rock: 'pedestal', barrier: 'pedestal' };
@@ -60,15 +60,16 @@ export function createBalletWorld(canvas, { seed = 7 } = {}) {
   const D = buildDancer(PALETTES.prima); scene.add(D.root);
   const partners = [buildDancer(PALETTES.lilac), buildDancer(PALETTES.mint)]; for (const p of partners) scene.add(p.root);   // the two who dance the same steps beside her
   const NPOSE = { Rfx: 1.2, Lfx: 1.0, Lhx: -.9, Lhz: 1.0, Lkx: 2.1, oy: 2.8, Rsz: 2.5, Lsz: 2.5, Rez: -.7, Lez: -.7, Rex: -.1, Lex: -.1 };
-  const npcGeo = [PALETTES.lilac, PALETTES.mint, { ...PALETTES.prima, hair: '#2a1a14', hair2: '#4a3022', tutuA: '#ffe2a8', tutuB: '#fff6e0', bodice: '#e8b04a', bodice2: '#ffd98a', shoe: '#ffe2a8' }].map(p => bakeDancer(p, NPOSE));
   const propGeo = { pedestal: bakeProp('pedestal'), pillar: bakeProp('pillar') };
   const mk = (geo) => { const m = new THREE.Mesh(geo, voxMat.clone()); scene.add(m); return m; };
   const setA = (m, a) => { m.material.opacity = a; m.material.transparent = a < .995; m.material.depthWrite = a >= .995; m.visible = a > .02; };
-  const decor = Array.from({ length: DECOR }, (_, i) => ({ mesh: mk(npcGeo[i % 3]), x: 0, z: -4, a: 1 }));
+  const pmat = [0, 1].map(() => voxMat.clone());   // each partner has its own material so it can turn translucent
+  partners.forEach((P, i) => P.root.traverse(o => { if (o.isMesh && o.material === voxMat) o.material = pmat[i]; }));
+  const setPA = (i, a) => { const m = pmat[i]; m.opacity = a; m.transparent = a < .995; m.depthWrite = a >= .995; };
 
   const S = { lanes: 0, hw: 3, RX: 3.9, rows: [], forms: [], n: 0, index: 0, lane: 1, x: 0, z: 0, vx: 0, shake: 0, fit: { W: 390, H: 844, KH: 200, LWpx: 390 },
     objs: new Map(), mi: 0, mt: 9, dur: 1, pdur: 1, wrong: false, from: { ...REST }, pfrom: { ...REST }, ppose: { ...REST }, bt: 1, lastPress: 0, gap: .8, spd: .6, ph: 0,
-    pose: { ...REST }, arcw: 1, fw: [1, 0, 0], px: [0, 0], form: 0 };
+    pose: { ...REST }, arcw: 1, fw: [1, 0, 0], px: [0, 0], pz: [0, 0], bump: null, form: 0 };
   const laneX = l => -S.hw + LANEW * (l + .5), listeners = [], emit = ev => listeners.forEach(fn => fn(ev));
   const CZ = -RZ;
   const zOf = (x, layer, arc) => arc * (CZ + RZ * Math.sqrt(Math.max(0, 1 - (x / S.RX) ** 2))) - layer * NZ;   // the ring's front arc, or a straight line
@@ -99,8 +100,8 @@ export function createBalletWorld(canvas, { seed = 7 } = {}) {
     for (let r = r0; r <= r1; r++) {
       if (S.objs.has(r)) continue; const rnd = rng(seed * 131 + r * 977), list = [];
       S.rows[r].haz.forEach((kind, l) => {
-        if (!kind) return; const hard = HARD_SHAPE[kind] !== undefined, mesh = mk(hard ? propGeo[HARD_SHAPE[kind]] : npcGeo[Math.floor(rnd() * 3)]);
-        list.push({ mesh, lane: l, kind, hard, ph: rnd() * 6.283, sp: .8 + rnd() * .5, dir: rnd() < .5 ? -1 : 1, kick: -1, x: 0, z: 0, a: 0, fresh: true, spawn: spawn && r === S.index, kd: l < S.rows[r].clear ? -1 : 1 });
+        if (!kind) return; const hard = HARD_SHAPE[kind] !== undefined, mesh = mk(propGeo[hard ? HARD_SHAPE[kind] : 'pedestal']);
+        list.push({ mesh, lane: l, kind, hard, sz: hard ? 1 : .6, ph: rnd() * 6.283, sp: .8 + rnd() * .5, dir: rnd() < .5 ? -1 : 1, kick: -1, x: 0, z: 0, a: 0, fresh: true, spawn: spawn && r === S.index, kd: l < S.rows[r].clear ? -1 : 1 });
       });
       S.objs.set(r, list);
     }
@@ -113,7 +114,7 @@ export function createBalletWorld(canvas, { seed = 7 } = {}) {
     scene, camera, defaultWeather: [], get lanes() { return S.lanes; }, get rowLength() { return NZ; }, get formation() { return FORMS[S.form].name; }, get formations() { return S.forms; },
     setRows(rows, lanes) {
       S.rows = rows; S.n = rows.length; S.forms = planFormations(rows, seed); const fresh = lanes !== S.lanes; S.lanes = lanes; S.hw = lanes * LANEW / 2; S.lane = Math.min(S.lane, lanes - 1);
-      if (fresh) { buildRings(); fitCamera(); } clearObjs(); S.x = laneX(S.lane); S.px = [S.x - 1.2, S.x + 1.2]; stream(false);
+      if (fresh) { buildRings(); fitCamera(); } clearObjs(); S.x = laneX(S.lane); S.px = [S.x - 1.7, S.x + 1.7]; S.pz = [0, 0]; stream(false);
     },
     layout(W, H, KH, LWpx) { S.fit = { W, H, KH, LWpx }; renderer.setSize(W, H - KH, false); canvas.style.width = W + 'px'; canvas.style.height = (H - KH) + 'px'; fitCamera(); },
     drive({ index, lane, clearLane, kind = null, outcome = 'clear' }) {
@@ -123,6 +124,7 @@ export function createBalletWorld(canvas, { seed = 7 } = {}) {
       else {
         S.wrong = true; S.dur = STUMBLE_DUR; S.shake = outcome === 'hard' ? .8 : .25;
         for (const o of S.objs.get(step) ?? []) if (o.lane === lane) o.kick = 0;
+        if (outcome !== 'hard') { const lx = laneX(lane), i = Math.abs(S.px[0] - lx) < Math.abs(S.px[1] - lx) ? 0 : 1; S.bump = { i, t: 0, s: i ? 1 : -1 }; }
         emit({ kind, hard: outcome === 'hard', strength: outcome === 'hard' ? 1.2 : .5 });
       }
       S.index = index; S.lane = outcome === 'hard' ? clearLane : lane; stream(true);
@@ -151,14 +153,22 @@ export function createBalletWorld(canvas, { seed = 7 } = {}) {
       applyPose(D, p); D.root.position.x += S.x; D.root.position.z += S.z + .05; D.root.scale.setScalar(sc);
       const angry = S.wrong && S.mt / S.dur > .2 && S.mt < S.dur + .15; D.faceHappy.visible = !angry; D.faceAngry.visible = angry;
 
-      // the two partners always dance the step she should be dancing (even when she stumbles it), a little behind her in a V
+      // the only two NPCs: they dance the step she should be dancing (also while she stumbles it) and move in 3D around her:
+      // circle = orbit her, line = sway in a straight line either side, cross = pass through her line, one in front and one behind
       const pt = S.mt < 8 ? poseAt(m, Math.min(1, S.mt / S.pdur) * m.dur) : REST, pp = lerpPose(S.pfrom, { ...REST, ...pt }, ease(clamp(S.bt / .1)));
       pp.oy += Math.sin(t * 2.6 + 1) * .15; S.ppose = { ...pp };
+      if (S.bump) { S.bump.t += dt; if (S.bump.t > 1.1) S.bump = null; }
       partners.forEach((P, i) => {
-        const side = i ? 1 : -1, swing = fNow === 2 ? Math.cos(S.ph * .9) : 1, want = S.x + side * 1.3 * swing;
-        S.px[i] += (clamp(want, -S.hw - .3, S.hw + .3) - S.px[i]) * damp(5, dt);
-        applyPose(P, pp); P.root.position.x += S.px[i]; P.root.position.z += S.z - 1.5 - (fNow === 2 ? .35 * (1 - swing * side * (i ? -1 : 1)) * 0 : 0);
-        P.root.scale.setScalar(sc); P.faceHappy.visible = true; P.faceAngry.visible = false;
+        const side = i ? 1 : -1; let tx, tz, ry = 0, rz = 0;
+        if (fNow === 0) { const al = S.ph * .9 + i * Math.PI; tx = S.x + 1.9 * Math.cos(al); tz = S.z + 1.5 * Math.sin(al) - .2; ry = Math.atan2(-1.9 * Math.sin(al), -1.5 * Math.cos(al)); }
+        else if (fNow === 1) { const q = S.ph * 1.5; tx = S.x + side * (1.7 + .3 * Math.sin(q + i)); tz = S.z - .15; ry = .3 * Math.cos(q + i) * side; }
+        else { const q = S.ph * .8, dir = side; tx = S.x + dir * 2.1 * Math.sin(q); tz = S.z + (i ? -1.3 : .8); ry = Math.sign(dir * Math.cos(q)) * 1.1; }
+        if (S.bump && S.bump.i === i) { const k = 1 - Math.exp(-Math.max(0, S.bump.t - .25) * 4); tx = S.x + S.bump.s * (.6 + 1.4 * k); tz = S.z + .15; ry = 0; rz = -S.bump.s * k * .5; }
+        tx = clamp(tx, -S.hw - .3, S.hw + .3);
+        S.px[i] += (tx - S.px[i]) * damp(7, dt); S.pz[i] += (tz - S.pz[i]) * damp(7, dt);
+        applyPose(P, pp); P.root.position.x += S.px[i]; P.root.position.z += S.pz[i]; P.root.rotation.y += ry; P.root.rotation.z += rz; P.root.scale.setScalar(sc);
+        P.faceHappy.visible = true; P.faceAngry.visible = false;
+        setPA(i, S.pz[i] > S.z + .15 && Math.abs(S.px[i] - S.x) < 1.2 ? .3 : 1);   // in front of her: translucent
       });
 
       // dancers on the stage: the row she is on (layer 0) and the row ahead (layer 1); passed rows leave to the wings
@@ -167,34 +177,14 @@ export function createBalletWorld(canvas, { seed = 7 } = {}) {
         for (const o of list) {
           const lx = laneX(o.lane), wing = (lx < 0 ? -1 : 1) * (S.hw + 3.5); let tx = lx, tz = zOf(lx, Math.max(layer, 0), arc), ta = 1, ry = 0, y = 0, rz = 0;
           if (layer < 0) { tx = wing; ta = 0; }
-          else if (!o.hard) {
-            const a = S.ph * 1.6 * o.sp + o.ph;
-            if (f === 0) { tx += Math.cos(a) * .4; tz += Math.sin(a) * .3; ry = Math.atan2(-Math.sin(a) * .4, Math.cos(a) * .3); }
-            else if (f === 1) { tx += Math.sin(a) * .45; ry = .35 * Math.cos(a); }
-            else ry = a * 2 * o.dir;
-            y = Math.abs(Math.sin(t * 5 + o.ph)) * (.05 + Math.min(1, S.spd * .3) * .08);
-          }
           if (o.fresh) { o.fresh = false; if (o.spawn) { o.x = wing; o.z = tz - 1; o.a = 0; } else { o.x = tx; o.z = tz; o.a = ta; } }
           if (o.kick >= 0) { o.kick = Math.min(1.5, o.kick + dt * 2.5); const k = 1 - Math.exp(-o.kick * 3); tx += o.kd * k * 1.1; rz = -o.kd * k * .5; }
           o.x += (tx - o.x) * damp(10, dt); o.z += (tz - o.z) * damp(10, dt);
           const occl = o.z > S.z + .15 && Math.abs(o.x - S.x) < 1.15 ? .28 : 1;          // anyone passing in front of her turns translucent
           o.a += (ta * occl - o.a) * damp(9, dt); setA(o.mesh, o.a);
-          o.mesh.position.set(o.x, y, o.z); o.mesh.rotation.set(0, ry, rz); o.mesh.scale.setScalar(sc);
+          o.mesh.position.set(o.x, y, o.z); o.mesh.rotation.set(0, ry, rz); o.mesh.scale.setScalar(sc * o.sz);
         }
       }
-
-      // the extra dancers: orbit the ring, sway in a back line, or cross through the centre
-      const RXd = S.RX + .9, RZd = RZ + 1.2, f2 = fNow;
-      decor.forEach((d, i) => {
-        let tx, tz, ry = 0;
-        if (f2 === 0) { const al = S.ph + i * Math.PI * 2 / DECOR; tx = RXd * Math.sin(al); tz = CZ + RZd * Math.cos(al); ry = Math.atan2(RXd * Math.cos(al), -RZd * Math.sin(al)); }
-        else if (f2 === 1) { const q = S.ph * 1.7 + i * .8; tx = -S.hw + (i + .5) * (2 * S.hw / DECOR) + Math.sin(q) * .5; tz = -3.9; ry = .3 * Math.sin(q + 1); }
-        else { const dir = i % 2 ? 1 : -1, q = S.ph * .55 + (i >> 1) * 1.1; tx = dir * (S.hw + .8) * Math.sin(q); tz = i % 2 ? -1.9 : -4.4; ry = Math.sign(dir * Math.cos(q)) * 1.1; }
-        if (d.init !== true) { d.init = true; d.x = tx; d.z = tz; }
-        d.x += (tx - d.x) * damp(5, dt); d.z += (tz - d.z) * damp(5, dt);
-        if (i >= (S.lanes <= 3 ? 1 : DECOR)) d.a = 0; else d.a += ((d.z > S.z + .15 && Math.abs(d.x - S.x) < 1.3 ? .28 : 1) - d.a) * damp(9, dt); setA(d.mesh, d.a);
-        d.mesh.position.set(d.x, Math.abs(Math.sin(t * 5 + i)) * .06, d.z); d.mesh.rotation.y = ry; d.mesh.scale.setScalar(sc);
-      });
 
       // floor marks, lane rings, the ring the next row asks for
       ell.material.opacity = .5 * S.fw[0]; lineD.material.opacity = .35 * S.fw[1]; crossH.material.opacity = crossV.material.opacity = .3 * S.fw[2];
