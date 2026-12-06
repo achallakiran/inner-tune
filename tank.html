@@ -19,7 +19,7 @@ canvas{position:fixed;left:0;top:0;display:block}
 #st{position:fixed;left:10px;bottom:0;font-size:11px;opacity:.7;display:none}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="top"><b>Tank preview</b><small>Tap the keys to aim and fire. Drag to turn the camera.</small></div>
+<div id="top"><b>Tank preview</b><small>One key press = one step.</small></div>
 <div id="chips"><button id="auto" class="on">Auto play</button><button id="la">Look-ahead 3</button><button id="miss">Wrong keys</button></div>
 <div id="keys"></div>
 <script type="module">
@@ -57,12 +57,13 @@ for (let i = 0; i < 90; i++) { const x = Math.round((R() - .5) * 150 / CELL), z 
 { const g = city.geometry(); g.scale(CELL, CELL, CELL); scene.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }))); }
 
 // the tank (voxel size .3): tracks, hull, turret that turns, barrel pitched 45 degrees
-const TS = .3, mat = new THREE.MeshLambertMaterial({ vertexColors: true }), tank = new THREE.Group(); scene.add(tank);
-{ const v = new Vox().box(-10, 0, -9, -6, 3, 9, '#1c2220').box(6, 0, -9, 10, 3, 9, '#1c2220').box(-10, 3, -9, -6, 4, 9, '#2a3330').box(6, 3, -9, 10, 4, 9, '#2a3330').box(-6, 1, -8, 6, 5, 8, '#47564d').box(-5, 5, -7, 5, 6, 7, '#56685d').box(-4, 6, 5, 4, 7, 7, '#2f3a35');
+const TS = .3, TANKSCALE = 1.7, mat = new THREE.MeshLambertMaterial({ vertexColors: true }), tank = new THREE.Group(); scene.add(tank); tank.scale.setScalar(TANKSCALE);
+{ const v = new Vox().box(-10, 0, -9, -6, 3, 9, '#2e3834').box(6, 0, -9, 10, 3, 9, '#2e3834').box(-10, 3, -9, -6, 4, 9, '#3c4a45').box(6, 3, -9, 10, 4, 9, '#3c4a45').box(-6, 1, -8, 6, 5, 8, '#6f8a7b').box(-5, 5, -7, 5, 6, 7, '#86a091').box(-4, 6, 5, 4, 7, 7, '#2f3a35');
   for (let z = -8; z < 9; z += 3) { v.box(-10, 1, z, -9, 2, z + 1, '#4a5750').box(9, 1, z, 10, 2, z + 1, '#4a5750'); }
   const g = v.geometry(); g.scale(TS, TS, TS); tank.add(new THREE.Mesh(g, mat)); }
+const ringP = new THREE.Mesh(new THREE.RingGeometry(7.2, 8, 48), new THREE.MeshBasicMaterial({ color: '#3fe0ff', transparent: true, opacity: .75, depthWrite: false, blending: THREE.AdditiveBlending })); ringP.rotation.x = -Math.PI / 2; ringP.position.y = .07; scene.add(ringP);
 const turret = new THREE.Group(); turret.position.y = 6.2 * TS; tank.add(turret);
-{ const v = new Vox().box(-5, 0, -4, 5, 3, 5, '#5a6e63').box(-4, 3, -3, 4, 4, 4, '#6a7f76').box(-1, 4, 1, 1, 9, 3, '#2a3330').box(-1, 9, 1, 1, 10, 3, '#ff3a2a');
+{ const v = new Vox().box(-5, 0, -4, 5, 3, 5, '#8aa596').box(-4, 3, -3, 4, 4, 4, '#a3bbad').box(-1, 4, 1, 1, 9, 3, '#3c4a45').box(-1, 9, 1, 1, 10, 3, '#ff3a2a');
   const g = v.geometry(); g.scale(TS, TS, TS); turret.add(new THREE.Mesh(g, mat)); }
 const barrel = new THREE.Group(); barrel.position.set(0, 1.6 * TS, -4 * TS); barrel.rotation.x = Math.PI / 4; turret.add(barrel);
 { const v = new Vox().box(-2, -2, -4, 2, 2, 1, '#34443d').box(-1, -1, -15, 1, 1, -4, '#2c3a35').box(-2, -2, -17, 2, 2, -15, '#1c2622');
@@ -109,20 +110,20 @@ const missileGeo = (() => { const g = new THREE.Group(), metal = new THREE.MeshL
 const lockTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.strokeStyle = '#3fe0ff'; g.lineWidth = 4; for (const [x, y, dx, dy] of [[6, 6, 1, 1], [58, 6, -1, 1], [6, 58, 1, -1], [58, 58, -1, -1]]) { g.beginPath(); g.moveTo(x + dx * 16, y); g.lineTo(x, y); g.lineTo(x, y + dy * 16); g.stroke(); } return new THREE.CanvasTexture(c); })();
 const locks = Array.from({ length: 5 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: lockTex, depthTest: false, transparent: true })); s.renderOrder = 10; s.visible = false; scene.add(s); return s; });
 const S = { look: 3, beat: .8, auto: q.get('auto') !== '0', wrongKeys: false, aim: 2, yaw: 0, yawT: 0, spawnT: 0, sinceShot: 9, decisions: 0, lane: -1, lastLane: -1, rep: 0, recoil: 0, dmg: 0, camYaw: 0, hits: 0, misses: 0 };
-const TRAVEL_FROM = 72, STOP = 5;
+const TRAVEL_FROM = 92, STOP = 8, rankD = r => 24 + r * 13;   // one missile per step: they wait in rank until you press
 function spawn() {
   let lane; do { lane = Math.floor(R() * LANES); } while (lane === S.lastLane && S.rep >= 2); S.rep = lane === S.lastLane ? S.rep + 1 : 1; S.lastLane = lane;
   const big = R() < .16, mesh = missileGeo.clone(); mesh.scale.setScalar(big ? 1.7 : 1); scene.add(mesh);
-  missiles.push({ id: nextId++, lane, d: TRAVEL_FROM, v: (TRAVEL_FROM - 10) / (S.look * S.beat), big, mesh, missed: false, claimed: false, dead: false });
+  missiles.push({ id: nextId++, lane, d: TRAVEL_FROM, big, mesh, missed: false, claimed: false, dead: false, ph: R() * 6.28 });
 }
-const queue = () => missiles.filter(m => !m.missed && !m.claimed && !m.dead).sort((a, b) => a.d - b.d);
-function muzzle(k) { const d = dirOf(k); return new THREE.Vector3(d.x * 4.4, 5.9, d.z * 4.4); }
+const queue = () => missiles.filter(m => !m.missed && !m.claimed && !m.dead).sort((a, b) => a.id - b.id);
+function muzzle(k) { const d = dirOf(k); return new THREE.Vector3(d.x * 4.4 * TANKSCALE, 5.9 * TANKSCALE, d.z * 4.4 * TANKSCALE); }
 function press(k) {
   S.aim = k; S.yawT = -ang(k); const t = queue()[0], Tf = .55, p0 = muzzle(k); S.recoil = 1; S.sinceShot = 0;
   const m0 = muzzle(k); for (let i = 0; i < 14; i++) { const [dx, dy, dz] = rv(); emit({ x: m0.x, y: m0.y, z: m0.z, vx: dx * 5 + dirOf(k).x * 9, vy: dy * 4 + 3, vz: dz * 5 + dirOf(k).z * 9, drag: 3, T: .3 + R() * .2, s0: .5, s1: .1, c0: HOT[i % 3], c1: EMBER }); }
   flash = Math.max(flash, 18); flashL.position.copy(m0); shake = Math.max(shake, .12);
-  if (t && t.lane === k) { t.claimed = true; S.hits++; shells.push({ p0, p1: missPos(k, Math.max(8, t.d - t.v * Tf)), t: 0, T: Tf, target: t, apex: 7 }); }
-  else { if (t) { t.missed = true; t.v *= 2.2; } S.misses++; shells.push({ p0, p1: lanePos(k, 40, .3), t: 0, T: Tf + .15, target: null, apex: 8 }); }
+  if (t && t.lane === k) { t.claimed = true; S.hits++; shells.push({ p0, p1: missPos(k, t.d), t: 0, T: Tf, target: t, apex: 7 }); }
+  else { if (t) t.missed = true; S.misses++; shells.push({ p0, p1: lanePos(k, 40, .3), t: 0, T: Tf + .15, target: null, apex: 8 }); }
 }
 window.__tank = { press, spawn, S, missiles, get fx() { return fx.length; } };
 
@@ -143,20 +144,20 @@ addEventListener('resize', fit); fit();
 let last = performance.now(), simT = 0;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; simT += dt; const t = now / 1000;
-  S.spawnT -= dt; if (S.spawnT <= 0) { spawn(); S.spawnT = S.beat; }
+  while (queue().length < S.look + 1) spawn();
   S.sinceShot += dt;
   const qd = queue();
-  if (S.auto && qd[0] && qd[0].d <= 36 && S.sinceShot > .2) { S.decisions++; const wrong = S.wrongKeys && S.decisions % 4 === 0; press(wrong ? (qd[0].lane + 1 + Math.floor(R() * 3)) % LANES : qd[0].lane); }
+  if (S.auto && qd[0] && S.sinceShot > 1.0 && qd[0].d < rankD(0) + 3) { S.decisions++; const wrong = S.wrongKeys && S.decisions % 4 === 0; press(wrong ? (qd[0].lane + 1 + Math.floor(R() * 3)) % LANES : qd[0].lane); }
   // tank: turret swings to the aimed lane, barrel recoils
   S.yaw += (S.yawT - S.yaw) * damp(16, dt); turret.rotation.y = S.yaw; S.recoil = Math.max(0, S.recoil - dt * 5); barrel.position.z = -4 * TS + S.recoil * .5; tank.position.y = Math.sin(t * 20) * .01 * (S.dmg > 0 ? 3 : 1);
   S.dmg = Math.max(0, S.dmg - dt * .4); if (S.dmg > 0 && R() < dt * 30) emit({ x: (R() - .5) * 2, y: 2, z: (R() - .5) * 2, vy: 2 + R() * 2, vx: (R() - .5), vz: (R() - .5), T: 1.6, s0: .7, s1: 1.8, c0: SMOKE0, c1: SMOKE1 });
   // missiles
   for (let i = missiles.length - 1; i >= 0; i--) {
     const m = missiles[i]; if (m.dead) { scene.remove(m.mesh); missiles.splice(i, 1); continue; }
-    m.d -= m.v * dt; const pos = missPos(m.lane, m.d), nxt = missPos(m.lane, m.d - 2); m.mesh.position.copy(pos); m.mesh.lookAt(nxt);
+    if (m.missed) m.d -= 60 * dt; else { const r = qd.indexOf(m); m.d += ((r < 0 ? m.d : rankD(r)) - m.d) * damp(r > 0 || m.d > 60 ? 4 : 7, dt); } const pos = missPos(m.lane, m.d).setY(missPos(m.lane, m.d).y + (m.missed ? 0 : Math.sin(t * 2 + m.ph) * .35)), nxt = missPos(m.lane, m.d - 2); m.mesh.position.copy(pos); m.mesh.lookAt(nxt);
     if (R() < dt * 70) emit({ x: pos.x, y: pos.y, z: pos.z, vx: (R() - .5), vy: .5, vz: (R() - .5), T: .9 + R() * .6, s0: (m.big ? .7 : .4), s1: (m.big ? 1.5 : .9), c0: SMOKE0, c1: SMOKE1 });
     if (R() < dt * 90) emit({ x: pos.x, y: pos.y, z: pos.z, T: .22, s0: m.big ? .8 : .5, s1: .1, c0: HOT[1], c1: EMBER });
-    if (m.d <= STOP) { m.dead = true; boom(new THREE.Vector3(0, 2.2, 0), m.big ? 3.2 : 2.4, true); S.dmg = 1; shake = Math.max(shake, m.big ? 1.2 : .8); }
+    if (m.d <= STOP) { m.dead = true; boom(new THREE.Vector3(0, 3.5, 0), m.big ? 3.6 : 2.8, true); S.dmg = 1; shake = Math.max(shake, m.big ? 1.2 : .8); }
   }
   // shells fly a lob towards where the missile will be
   for (let i = shells.length - 1; i >= 0; i--) {
@@ -181,10 +182,10 @@ function frame(now) {
   keyEls.forEach((b, k) => b.classList.toggle('on', S.sinceShot < .12 && S.aim === k));
   beams.forEach((b, i) => { b.rotation.z = Math.sin(t * .35 + i * 2) * .5 + (i ? -.4 : .4); b.rotation.x = Math.cos(t * .27 + i) * .25; });
   // camera: about 45 degrees above and behind the tank
-  const asp = cam.aspect, dist = asp < 1 ? 50 : 34, pitch = .5, yaw = S.camYaw + Math.sin(t * .2) * .03, sh = shake * .6;
-  cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist + (R() - .5) * sh, Math.sin(pitch) * dist + 2 + (R() - .5) * sh, Math.cos(yaw) * Math.cos(pitch) * dist + (R() - .5) * sh); cam.lookAt(0, 7, -24);
+  const asp = cam.aspect, dist = asp < 1 ? 46 : 38, pitch = .5, yaw = S.camYaw + Math.sin(t * .2) * .03, sh = shake * .6;
+  cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist + (R() - .5) * sh, Math.sin(pitch) * dist + 2 + (R() - .5) * sh, Math.cos(yaw) * Math.cos(pitch) * dist + (R() - .5) * sh); cam.lookAt(0, asp < 1 ? 7 : 4, asp < 1 ? -24 : -9);
   renderer.render(scene, cam);
-  if (Math.floor(t * 2) !== window.__lt) { window.__lt = Math.floor(t * 2); const i = renderer.info.render; window.__stats = `${i.calls} calls, ${(i.triangles / 1000).toFixed(0)}k tris`; $('top').querySelector('small').textContent = `Tap keys 1-5 to aim and fire. Drag to turn the camera. Hits ${S.hits}, misses ${S.misses}. ${window.__stats}`; }
+  if (Math.floor(t * 2) !== window.__lt) { window.__lt = Math.floor(t * 2); const i = renderer.info.render; window.__stats = `${i.calls} calls, ${(i.triangles / 1000).toFixed(0)}k tris`; $('top').querySelector('small').textContent = `One key press = one step: the front missile is the one to shoot. Hits ${S.hits}, misses ${S.misses}. ${window.__stats}`; }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
