@@ -108,3 +108,9 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 - Wrong key: on a drive step you crash into the obstacle in that lane; on a fire step the enemy launches a missile at the tank. Hard hits get a bigger blast.
 - Piano: 3 white keys plus 2 playable black keys (`createPiano.layout(..., war)`); other skins and Road unchanged (checked: 3 white and 2 decorative black keys).
 - 36 draw calls, about 141k triangles in game (more rows loaded than in the preview). Real-phone FPS unmeasured; if slow, the first thing to trim is the city tiles.
+
+## Tank skin restyle (desert)
+- Bright Iranian-desert palette (hazy dusk sky, sun, far mountains, sand ground, light asphalt with yellow/white markings).
+- Deserted mud-brick town: shelled houses, turquoise domes, minarets, wind towers, courtyard walls, dunes; fires and smoke columns.
+- Helicopters bigger and more common (60% of enemies); stronger blasts (fireball ramp, smoke column, sand dust ring, sparks, debris, flash, scorch decals).
+- TODO: check real-phone FPS (~162k tris, 46-51 calls headless); trim city tiles if slow.
