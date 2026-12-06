@@ -75,5 +75,6 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 ## Session 6 result: ballet stage (first playable)
 - `?game=stage&skin=ballet` (or the Ballet chip in the Stage row): she faces the player on a theatre stage; the stage scrolls toward her one row per key press.
 - Keys are floor positions. Right key: one of 8 moves (seeded per step), played over about 0.45-1.25 s following your press tempo and blended from her current pose. Wrong key: the 0.9 s stumble with the angry face; a hard set piece also throws her back to the clear lane.
+- Fixed stage: the floor, curtains and chandeliers never move; only the next two NPC formations are on stage, stepping forward when you press and leaving to the wings once passed.
 - Other lanes hold circling NPC dancers (soft) and pedestals or pillars (hard), each baked to one mesh; hit ones are kicked aside.
-- Draw calls about 45-56, triangles 100-150k (NPC dancers are the cost). Real-phone FPS unmeasured; if it is slow, the next step is a lower-detail NPC.
+- Draw calls about 37-44, triangles 50-80k (NPC dancers are the cost). Real-phone FPS unmeasured; if it is slow, the next step is a lower-detail NPC.

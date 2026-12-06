@@ -7,7 +7,7 @@ import { buildDancer, bakeDancer, bakeProp, voxMat, applyPose, poseAt, stumbledP
 
 registerSkin({ id: 'ballet', label: 'Ballet', weather: [] });
 
-const LANEW = 2.0, ROWZ = 6.5, KEYY = 0.9, AHEADROWS = 5;
+const LANEW = 2.0, ROWZ = 4.4, KEYY = 0.9, AHEADROWS = 1;   // the stage is fixed: only the next two formations are on it
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => t * t * (3 - 2 * t);
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const HARD_SHAPE = { ditch: 'pillar', log: 'pillar', car: 'pillar', rock: 'pedestal', barrier: 'pedestal' };
@@ -44,7 +44,7 @@ export function createBalletWorld(canvas, { seed = 7 } = {}) {
   for (const w of [wallL, wallR]) { w.rotation.y = Math.PI / 2; w.position.y = 8; scene.add(w); }
   const back = new THREE.Mesh(new THREE.PlaneGeometry(60, 16), wallMat); back.position.set(0, 8, -100); scene.add(back);
   const lamps = new THREE.MeshBasicMaterial({ vertexColors: true }), chGeo = chandelierGeo();
-  const chans = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(chGeo, lamps); m.position.y = 9; scene.add(m); return m; });
+  for (const z of [-4, -13, -22, -31]) { const m = new THREE.Mesh(chGeo, lamps); m.position.set(0, 9, z); scene.add(m); }
   const cone = new THREE.Mesh(new THREE.ConeGeometry(1.9, 9, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#fff6d6', transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); scene.add(cone);
   const pool = new THREE.Mesh(new THREE.CircleGeometry(1.7, 32), new THREE.MeshBasicMaterial({ color: '#fff6d6', transparent: true, opacity: .2, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.y = .01; scene.add(pool);
   const rings = new THREE.Group(); scene.add(rings);
@@ -125,14 +125,13 @@ export function createBalletWorld(canvas, { seed = 7 } = {}) {
       const angry = S.wrong && S.mt / S.dur > .2 && S.mt < S.dur + .15; D.faceHappy.visible = !angry; D.faceAngry.visible = angry;
 
       // stage: scrolling planks, chandeliers, hazards, spotlight
-      tex.offset.y = (S.P * ROWZ) / (120 / 30) / 1; 
-      chans.forEach((c, k) => { const L = 4 * 24; c.position.set(0, 9, -((((k * 24 - S.P * ROWZ) % L) + L) % L)); });
       for (const [r, list] of S.objs) {
         const dz = -ROWZ * (r + 1 - S.P);
         for (const o of list) {
-          const m2 = o.mesh; m2.visible = dz < 1.6; if (!m2.visible) continue;
-          let x = laneX(o.lane), y = 0, rz = 0;
-          if (!o.hard) { const a = t * o.sp + o.ph; x += Math.cos(a) * .4; m2.position.z = dz + Math.sin(a) * .3; m2.rotation.y = -a + Math.PI; y = Math.abs(Math.sin(t * 5 + o.ph)) * .06; } else { m2.position.z = dz; m2.rotation.y = 0; }
+          const m2 = o.mesh; m2.visible = dz < 3.2; if (!m2.visible) continue;
+          let x = laneX(o.lane), y = 0, rz = 0; const walk = Math.min(1, Math.abs(S.vP) * .6);
+          m2.scale.setScalar(clamp((dz + 11) / 3)); if (dz > 0) x += Math.sign(x || 1) * dz * 1.4;   // they leave to the wings once she has passed
+          if (!o.hard) { const a = t * o.sp + o.ph; x += Math.cos(a) * .4; m2.position.z = dz + Math.sin(a) * .3; m2.rotation.y = -a + Math.PI; y = Math.abs(Math.sin(t * 5 + o.ph)) * (.06 + walk * .1); } else { m2.position.z = dz; m2.rotation.y = 0; }
           if (o.kick >= 0) { o.kick = Math.min(1.5, o.kick + dt * 2.5); const k = 1 - Math.exp(-o.kick * 3); x += o.dir * k * 1.1; rz = -o.dir * k * .5; }
           m2.position.x = x; m2.position.y = y; m2.rotation.z = rz;
         }
