@@ -1,0 +1,16 @@
+X:1
+T:Hungarian Dance No. 5
+C:Johannes Brahms, Hungarian Dance No. 5, WoO 1, 1869
+M:2/4
+L:1/16
+Q:1/4=132
+K:Am clef=treble
+"Am"e6 a2 | "Am"c'6 a2 | "E7"^g6 a1b1 | "Am"a8 |
+"Dm"f6 g1a1 | "Am"e8 | "E7"d1c1c1B1 B3e1 | "Am"A8 |
+"Am"E3A1 c1e1a1c'1 | "Am"e'6 c'2 | "Bm7b5"b6 c'1d'1 | "Am"c'8 |
+"Dm"f1g1a1f1 e1f1g1e1 | "Dm"d1e1f1d1 c1d1e1c1 | "E7"d1c1c1B1 B3e1 | "Am"A4 a2 z2 |
+"A"a2e2 e2e2 | "A"e2d2 ^c2d2 | "A"e2e2 e2e2 | "A"a2e2 e2e2 |
+"E7"e2d2 ^c2B2 | "A"A2A2 A2A2 | "A"^c4 d4 | "A"^c4 B4 |
+"D"^c2c2 d2d2 | "A"e2a2 e4 | "Am"e6 a2 | "Am"c'6 a2 |
+"E7"^g6 a1b1 | "Am"a8 | "Dm"f6 g1a1 | "Am"e8 |
+"E7"d1c1c1B1 B3e1 | "Am"HA8 |]

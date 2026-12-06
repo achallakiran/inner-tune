@@ -1,5 +1,5 @@
 // Convert a single-voice ABC tune (melody + optional chord symbols) into an Inner Tune chart.
-// usage: node tools/abc2chart.mjs SCORE.abc OUT.js [--bpm 132 (quarter notes/min)] [--loops N] [--order "Tune 1,Tune 2"] [--credit "..."]
+// usage: node tools/abc2chart.mjs SCORE.abc OUT.js [--bpm 132 (quarter notes/min)] [--loops N] [--ramp 0.4 (speed up by that fraction over the song)] [--order "Tune 1,Tune 2"] [--credit "..."]
 // Handles key signatures, inline key changes, |: :| repeats with 1st/2nd endings, ties, broken rhythm (> <), triplets (3, chords [..] (top note kept).
 import fs from 'fs';
 const [src, out, ...rest] = process.argv.slice(2);
@@ -91,6 +91,7 @@ for (const t of play) {
   if (t.chord) { const r = 36 + PCN[t.chord[0]] + (t.chord[1] === '#' ? 1 : t.chord[1] === 'b' ? -1 : 0); s.a.push([0, r], [0, r + 7]); }
   s.tied = t.tie; steps.push(s); last = s;
 }
+const ramp = +(opt('ramp') || 0); if (ramp) steps.forEach((s, i) => s.gap *= 1 - ramp * i / steps.length);
 for (const s of steps) { delete s.tied; s.gap = +s.gap.toFixed(3); }
 const nb = new Set(steps.map(s => s.bar)); let n = 0; const remap = {}; [...nb].sort((a, b) => a - b).forEach(b => remap[b] = ++n); for (const s of steps) s.bar = remap[s.bar];
 const bars = n;

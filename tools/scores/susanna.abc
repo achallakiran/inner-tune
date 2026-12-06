@@ -1,0 +1,12 @@
+X:1
+T:Oh! Susanna
+C:Stephen Foster, 1848
+M:4/4
+L:1/16
+Q:1/4=116
+K:C clef=treble
+"C"c2d2 | "C"e4 g4 g6 a2 | "C"g4 e4 c6 d2 | "C"e4 e4 d4 c4 |
+"G7"d12 c2d2 | "C"e4 g4 g6 a2 | "C"g4 e4 c6 d2 | "C"e4 e4 "G7"d4 d4 |
+"C"c16 | "F"f8 f8 | "F"a4 a8 a4 | "C"g4 g4 e4 c4 |
+"G7"d12 c2d2 | "C"e4 g4 g6 a2 | "C"g4 e4 c6 d2 | "C"e4 e4 "G7"d4 d4 |
+"C"Hc16 |]
