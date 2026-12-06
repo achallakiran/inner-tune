@@ -1,0 +1,13 @@
+X:1
+T:Pomp and Circumstance
+C:Edward Elgar, Pomp and Circumstance March No. 1, Op. 39, 1901
+M:4/4
+L:1/16
+Q:1/4=84
+K:C clef=treble
+"C"c4 c4 "G7"B2c2 d4 | "C"A8 G8 | "F"F4 F4 E2F2 G4 | "Dm"d16 |
+"C"E8 "D7"^F2 G4 A2 | "G"d8 G8 | "Am7"c4 c4 c2 B4 A2 | "G7"G16 |
+"C"c4 c4 "G7"B2c2 d4 | "C"A8 G8 | "F"F4 F4 E2F2 G4 | "Dm"d16 |
+"C"E8 "D7"^F2 G4 A2 | "G"d8 G8 | "F"f4 f4 f2 "G7"e4 d2 | "C"e16 |
+"F"A6 A2 "G7"B2 c4 d2 | "C"G8 c8 | "C"c8 c8 | "F"f4 "G7"e8 d4 |
+"C"Hc16 |]

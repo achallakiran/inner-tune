@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { LEVELS } from '../src/lane/levels.js';
 import { buildRows, createRun, HARD, SOFT } from '../src/lane/engine.js';
+import { loadSong, songToChart, validateSong, toSong } from '../src/engine/song.js';
 
 const GOLD = new URL('../tests/golden.json', import.meta.url), update = process.argv.includes('--update');
 const gold = existsSync(GOLD) ? JSON.parse(readFileSync(GOLD, 'utf8')) : {}, out = {};
@@ -14,7 +15,11 @@ const ids = new Set();
 for (const lv of LEVELS) {
   assert.ok(!ids.has(lv.id), `duplicate id ${lv.id}`); ids.add(lv.id);
   for (const f of ['title', 'piece', 'composer', 'palette', 'bars', 'hard']) assert.ok(lv[f] !== undefined, `${lv.id} missing ${f}`);
-  const chart = (await lv.load()).default;
+  const raw = (await lv.load()).default;
+  const song = await loadSong(lv);
+  assert.deepEqual(validateSong(song), [], `${lv.id} song invalid`);
+  const chart = songToChart(song);
+  assert.equal(h(chart), h({ bpm: raw.bpm, bars: raw.bars, steps: raw.steps.map(x => ({ c: x.c, m: x.m, gap: x.gap, bar: x.bar, a: x.a })) }), `${lv.id} song round trip`);
   assert.ok(Array.isArray(chart) ? chart.length > 20 : chart.steps?.length > 20 || Object.keys(chart).length, `${lv.id} chart empty`);
   const entry = { chart: h(chart) };
   for (const lanes of [3, 5]) {

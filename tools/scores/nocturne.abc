@@ -1,0 +1,17 @@
+X:1
+T:Nocturne, Op. 9 No. 2
+C:Frederic Chopin, Nocturne in E-flat major, Op. 9 No. 2, 1832
+M:12/8
+L:1/16
+Q:3/8=44
+K:C clef=treble
+"C"G2 | "C"e6- e2d2e2 d6 "C/B"c4 G2 | "A7"e4 A2 a4 e2 "Dm"g6 f4 e2 | "G7"d6 "E7/G#"e4 B2 "Am"c6 "F#dim"A6 |
+"G7sus4"G2b2a2 "G7"g1f1e1f1A1B1 "C"c6 z4 G2 | "C"e6 d1e1d1^c1d1e1 d2 =c4- "C/B"c1d1c1B1c1d1 | "A7"e1^G1A1_B1A1d1 ^c1f1e1_b1a1e1 "Dm"g6 f4 e2 | "G7"d6 "E7/G#"e2e2B2 "Am"c6 "F#dim"A6 |
+"G7sus4"G2b2a2 "G7"g1f1e1f1A1B1 "C"c6- c2B2c2 | "G"d6 e4 d2 "D/F#"d6 A6 | "F"c2c2c2 "Fm"c2B1c1d1c1 "C"c6 G6 | "C#dim"g6 "A7/C#"^f4 e2 "D7"d6 "Em"B6 |
+"Am"c6 "D7"B2A2B2 "G"G2"Ab7"^G2"Db/F"G2 "A7/E"A2"D7"A2"G7"B2 | "C"e4 ^F1G1 _A1G1^A1B1e1d1 d4 c2- "C/B"c1d1c1B1c1d1 | "A7"e1^G1A1_B1A1d1 ^c1f1e1_b1a1e1 "Dm"g6 f4 e2 | "G7"d6 "E7/G#"e2e2B2 "Am"c6 "F#dim"A6 |
+"G7sus4"G2b2^a2 "G7"=a1g1f1d1G1c1 "C"c6- c2B2c2 | "G"d6 e4 d2 "D/F#"d6 A6 | "F"c2c1c2c1 "Fm"c2B1c1d1c1 "C"c6 G6 | "C#dim"g6 "A7/C#"^f4 e2 "D7"d6 "Em"B6 |
+"Am"c6 "D7"B2A2B2 "G"G2"Ab7"^G2"Db/F"G2 "A7/E"A2"D7"A2"G7"B2 | "C"e4 ^F1G1 _A1G1^A1B1e1d1 d4 c2- "C/B"c1d1c1B1c1d1 | "A7"e1^G1A1_B1A1d1 ^c1f1e1_b1a1e1 "Dm"g6 f4 e2 | "G7"d6 "E7/G#"e2e2B2 "Am"c6 "F#dim"A6 |
+"G7sus4"G1b2^a1=a1^g1 "G7"=g1f1^F1A1B1e1 "C"c12 | "Fm/C"c6 d2c2d2 "C"e12 | "Fm/C"c6- c1d1c1d1c1d1 "C"e4 c2 c'2b2a2 | "G7/C"g4 ^f2 =f2A2B2 "C"c2d1c1B1c1 "D7/F#"e'2d'1c'1b1a1 |
+"G7sus4"_a2g2_g2 "G7"g1f1f1e1e1d1 "C"c12 | "Fm"c6- c1d1c1d1c1d1 "C"e6 z4 z2 | "Fm"c2F1G1F1E1 F1_A1c1f1c'1d'1 "C"e'2c'2 c'4 "D7"b2a2 | "G7sus4"_a2g2_g2 "E7/G#"f2e2B2 "Am"c2 c'6 "D7/F#"d2=a2 |
+"G7"_a12 z4 g8- | "G7"g4 _a1g1 =a1^f1_a1g1=a1f1 _a1g1=a1f1_a1g1 =a1f1_a1g1=a1f1 | "G7"_a1g1=a1^f1_a1g1 b1=a1g1f1=f1e1 d1B1c1_A1G2 F2=A2B2 | "C"c2G2e2 c2G2e2 c2G2e2 c2G2e2 |
+"C"c6 c'6 Hc12 |]

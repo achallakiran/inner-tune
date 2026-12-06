@@ -8,10 +8,11 @@ import { buildRows, createRun } from './engine.js';
 import { createLaneWorld } from './world/world.js';
 import { createPiano } from './ui/piano.js';
 import { createHud } from './ui/hud.js';
+import { loadSong, songToChart } from '../engine/song.js';
 import { createPerf, FEATURES } from './perf.js';
 
 const params = new URLSearchParams(location.search), $ = id => document.getElementById(id);
-const SEED = 7, level = levelById(params.get('level')), chart = (await level.load()).default;
+const SEED = 7, level = levelById(params.get('level')), song = await loadSong(level), chart = songToChart(song);
 const wx = (params.get('wx') ?? (level.weather || []).join(',')).split(',').filter(Boolean);
 const ROWOPTS = n => ({ lanes: n, seed: SEED, bars: level.bars, hard: level.hard });
 let mode = params.get('mode') === 'time' ? 'time' : 'points', started = false;

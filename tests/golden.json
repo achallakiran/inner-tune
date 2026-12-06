@@ -104,6 +104,76 @@
   "rows5": "eb2b77614fe8",
   "n5": 136
  },
+ "harkherald": {
+  "chart": "19e10069fecf",
+  "rows3": "3708c4e449f0",
+  "n3": 152,
+  "rows5": "a7fad291d435",
+  "n5": 152
+ },
+ "carolbells": {
+  "chart": "70a526d3309e",
+  "rows3": "6c771ce56050",
+  "n3": 238,
+  "rows5": "f48882b354e9",
+  "n5": 238
+ },
+ "nocturne": {
+  "chart": "724bbe5993a5",
+  "rows3": "4eeb21e28941",
+  "n3": 367,
+  "rows5": "2d51c711d2e8",
+  "n5": 367
+ },
+ "toccata": {
+  "chart": "53250e16aceb",
+  "rows3": "4e2965e37fc3",
+  "n3": 505,
+  "rows5": "d7eb24a29dc4",
+  "n5": 505
+ },
+ "waltzflowers": {
+  "chart": "4973c6dc341c",
+  "rows3": "d96084794b55",
+  "n3": 150,
+  "rows5": "6e95bf9f6658",
+  "n5": 150
+ },
+ "gymnopedie": {
+  "chart": "cefb5c6a9a48",
+  "rows3": "634fc1d5e904",
+  "n3": 98,
+  "rows5": "85e3417a1245",
+  "n5": 98
+ },
+ "avemaria": {
+  "chart": "d8b2cd9e815a",
+  "rows3": "867c7cfee0d6",
+  "n3": 166,
+  "rows5": "07e01aa320f3",
+  "n5": 166
+ },
+ "overture1812": {
+  "chart": "92be4d497950",
+  "rows3": "97e02952f418",
+  "n3": 126,
+  "rows5": "4cf59bd96336",
+  "n5": 126
+ },
+ "pomp": {
+  "chart": "2f71cee27d3e",
+  "rows3": "86d222c62cc9",
+  "n3": 126,
+  "rows5": "ba3bad950849",
+  "n5": 126
+ },
+ "newworld": {
+  "chart": "49adb94889a4",
+  "rows3": "a0a9e2c76190",
+  "n3": 132,
+  "rows5": "cb9a429ddf27",
+  "n5": 132
+ },
  "williamtell": {
   "chart": "ccae7bcf1382",
   "rows3": "d634c291eb11",
@@ -285,6 +355,69 @@
   "n3": 180,
   "rows5": "79aab19d7b1a",
   "n5": 180
+ },
+ "preludec": {
+  "chart": "f520552da542",
+  "rows3": "0c3196c55a8a",
+  "n3": 81,
+  "rows5": "63b2bd3a9c9a",
+  "n5": 81
+ },
+ "funeralmarch": {
+  "chart": "83d459b88665",
+  "rows3": "53cbd5be5834",
+  "n3": 208,
+  "rows5": "7170038255c9",
+  "n5": 208
+ },
+ "dansemacabre": {
+  "chart": "feb63132604d",
+  "rows3": "c4320065c111",
+  "n3": 190,
+  "rows5": "b48f7d6cc0a7",
+  "n5": 190
+ },
+ "sleepingbeauty": {
+  "chart": "dc8ef53bf179",
+  "rows3": "1380ad92a606",
+  "n3": 69,
+  "rows5": "d84566e8c1fd",
+  "n5": 69
+ },
+ "winterlargo": {
+  "chart": "e25da8275d94",
+  "rows3": "65aa383c9957",
+  "n3": 302,
+  "rows5": "60648165e19c",
+  "n5": 302
+ },
+ "trepak": {
+  "chart": "956dc7019cf4",
+  "rows3": "7618851a2708",
+  "n3": 245,
+  "rows5": "b6d121052884",
+  "n5": 245
+ },
+ "mozart40": {
+  "chart": "ea6f7487d60c",
+  "rows3": "8099e17a8edc",
+  "n3": 126,
+  "rows5": "38491f4902ea",
+  "n5": 126
+ },
+ "k545": {
+  "chart": "171b5fffad22",
+  "rows3": "71e28233fabd",
+  "n3": 156,
+  "rows5": "93d1982fb269",
+  "n5": 156
+ },
+ "scarborough": {
+  "chart": "fc7dc9528c69",
+  "rows3": "48424068ff78",
+  "n3": 105,
+  "rows5": "bf2b14923549",
+  "n5": 105
  },
  "night-drive": {
   "chart": "a80628a3858a",

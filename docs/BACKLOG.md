@@ -17,7 +17,7 @@ Value: how much it changes what you see or feel when you play.
 | Q2 (done) | FPS meter plus per-effect toggles in pause menu | S | 0 | low | high | none |
 | Q3 (done) | Auto-quality: drop weather and film when FPS under 40 | S | 0 (saves) | low | high | Q2 |
 | Q4 | Saved best score per song | S | 0 | low | med | none |
-| Q5 (batch 1 done, 42 songs) | 10 more famous public-domain songs | S each | 0 | low | high | abc2chart |
+| Q5 (batches 1 and 2 done, 61 songs; Raindrop Prelude still needs a score) | 10 more famous public-domain songs | S each | 0 | low | high | abc2chart |
 | Q6 | Santa and reindeer on the road for Jingle Bells (road first, sky later) | M | low | low | med | character interface |
 | Q7 | Colour and sound polish: hit sparkle, better piano sample | M | low | low | med | none |
 | Q8 | Song picker search and favourite star | S | 0 | low | med | none |
@@ -26,7 +26,7 @@ Value: how much it changes what you see or feel when you play.
 | # | Item | Effort | Perf cost | Risk | Value | Needs |
 |---|------|--------|-----------|------|-------|-------|
 | E0 (done) | Safety net: `tools/test-all.mjs`, golden snapshot of every chart | M | 0 | low | high | none |
-| E1 | Song format v1 (notes, chords, bars, tempo, credit) and loader | M | 0 | low | high | E0 |
+| E1 (done) | Song format v1 (notes, chords, bars, tempo, credit) and loader | M | 0 | low | high | E0 |
 | E2 | Mode interface (`init/step/render/dispose`); Lane Drive becomes one mode | L | 0 | med | very high | E1 |
 | E3 | Analyser: notes to chords, sections, energy, hand split | L | 0 | med | high | E1 |
 | E4 | Stage director: seeded randomiser picks rules per section; constraints later | M | 0 | low | high | E3 |

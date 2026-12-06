@@ -254,9 +254,123 @@ export const LEVELS = [
     palette: "snow", weather: ["snow"], bars: null, hard: [0.1, 0.35], carColor: "#d8312c",
     load: () => import('../stages/merrychristmas/chart.js'),
   },
+  {
+    id: "nocturne", title: "Nocturne Op. 9 No. 2", piece: "Nocturne Op. 9 No. 2", composer: "Frederic Chopin",
+    blurb: "Soft and moonlit. Long, flowing notes.",
+    palette: "dream", weather: ["stars", "fireflies"], bars: null, hard: [0.08, 0.28], carColor: "#c8b8f0",
+    load: () => import('../stages/nocturne/chart.js'),
+  },
+  {
+    id: "gymnopedie", title: "Gymnopedie No. 1", piece: "Gymnopedie No. 1", composer: "Erik Satie",
+    blurb: "Slow and dreamy, a quiet drift.",
+    palette: "dream", weather: ["fog", "stars"], bars: null, hard: [0.06, 0.25], carColor: "#a8c8e8",
+    load: () => import('../stages/gymnopedie/chart.js'),
+  },
+  {
+    id: "waltzflowers", title: "Waltz of the Flowers", piece: "Waltz of the Flowers", composer: "Pyotr Tchaikovsky",
+    blurb: "A spinning waltz through falling petals.",
+    palette: "forest", weather: ["petals", "wind"], bars: null, hard: [0.1, 0.35], carColor: "#f08cb8",
+    load: () => import('../stages/waltzflowers/chart.js'),
+  },
+  {
+    id: "avemaria", title: "Ave Maria", piece: "Ave Maria", composer: "Franz Schubert",
+    blurb: "Calm and glowing, a hushed evening.",
+    palette: "dream", weather: ["clouds", "fireflies"], bars: null, hard: [0.06, 0.25], carColor: "#e8d8a8",
+    load: () => import('../stages/avemaria/chart.js'),
+  },
+  {
+    id: "toccata", title: "Toccata and Fugue in D minor", piece: "Toccata and Fugue in D minor", composer: "Johann Sebastian Bach",
+    blurb: "Dark and stormy. Fast hands needed.",
+    palette: "night", weather: ["lightning", "rain", "wind"], bars: null, hard: [0.15, 0.5], carColor: "#6a2a8a",
+    load: () => import('../stages/toccata/chart.js'),
+  },
+  {
+    id: "preludec", title: "Prelude in C", piece: "Prelude in C", composer: "Johann Sebastian Bach",
+    blurb: "Steady rippling notes, a clear morning.",
+    palette: "forest", weather: ["clouds"], bars: null, hard: [0.1, 0.35], carColor: "#e8c24a",
+    load: () => import('../stages/preludec/chart.js'),
+  },
+  {
+    id: "funeralmarch", title: "Funeral March", piece: "Funeral March", composer: "Frederic Chopin",
+    blurb: "Slow, grey and heavy.",
+    palette: "silent", weather: ["fog", "rain"], bars: null, hard: [0.12, 0.4], carColor: "#404858",
+    load: () => import('../stages/funeralmarch/chart.js'),
+  },
+  {
+    id: "dansemacabre", title: "Danse Macabre", piece: "Danse Macabre", composer: "Camille Saint-Saens",
+    blurb: "A spooky midnight dance.",
+    palette: "night", weather: ["fog", "stars", "lightning"], bars: null, hard: [0.14, 0.45], carColor: "#e0e0d0",
+    load: () => import('../stages/dansemacabre/chart.js'),
+  },
+  {
+    id: "sleepingbeauty", title: "Sleeping Beauty Waltz", piece: "Sleeping Beauty Waltz", composer: "Pyotr Tchaikovsky",
+    blurb: "A fairy-tale waltz.",
+    palette: "dream", weather: ["petals", "fireflies"], bars: null, hard: [0.08, 0.3], carColor: "#f0a8d8",
+    load: () => import('../stages/sleepingbeauty/chart.js'),
+  },
+  {
+    id: "winterlargo", title: "Winter (Largo)", piece: "Winter (Largo)", composer: "Antonio Vivaldi",
+    blurb: "Icy and slow, a snowy ride.",
+    palette: "snow", weather: ["snow", "wind"], bars: null, hard: [0.1, 0.35], carColor: "#a8d0f0",
+    load: () => import('../stages/winterlargo/chart.js'),
+  },
+  {
+    id: "newworld", title: "Largo, New World Symphony", piece: "Largo, New World Symphony", composer: "Antonin Dvorak",
+    blurb: "Wide open sky, a long road home.",
+    palette: "desert", weather: ["clouds", "wind"], bars: null, hard: [0.08, 0.3], carColor: "#d8883a",
+    load: () => import('../stages/newworld/chart.js'),
+  },
+  {
+    id: "pomp", title: "Pomp and Circumstance", piece: "Pomp and Circumstance", composer: "Edward Elgar",
+    blurb: "Stately graduation march.",
+    palette: "forest", weather: ["clouds", "petals"], bars: null, hard: [0.1, 0.35], carColor: "#2a4fa0",
+    load: () => import('../stages/pomp/chart.js'),
+  },
+  {
+    id: "trepak", title: "Trepak", piece: "Trepak", composer: "Pyotr Tchaikovsky",
+    blurb: "A fast Russian dance through snow.",
+    palette: "snow", weather: ["snow", "wind"], bars: null, hard: [0.16, 0.5], carColor: "#c8302c",
+    load: () => import('../stages/trepak/chart.js'),
+  },
+  {
+    id: "overture1812", title: "1812 Overture", piece: "1812 Overture", composer: "Pyotr Tchaikovsky",
+    blurb: "Epic and loud, a stormy march.",
+    palette: "night", weather: ["lightning", "rain"], bars: null, hard: [0.14, 0.45], carColor: "#8a2a2a",
+    load: () => import('../stages/overture1812/chart.js'),
+  },
+  {
+    id: "mozart40", title: "Symphony No. 40", piece: "Symphony No. 40", composer: "Wolfgang Amadeus Mozart",
+    blurb: "Restless and urgent.",
+    palette: "night", weather: ["wind", "stars"], bars: null, hard: [0.14, 0.45], carColor: "#c05858",
+    load: () => import('../stages/mozart40/chart.js'),
+  },
+  {
+    id: "k545", title: "Sonata in C, K. 545", piece: "Sonata in C, K. 545", composer: "Wolfgang Amadeus Mozart",
+    blurb: "Bright and light, a sunny drive.",
+    palette: "forest", weather: ["clouds"], bars: null, hard: [0.1, 0.35], carColor: "#f0d060",
+    load: () => import('../stages/k545/chart.js'),
+  },
+  {
+    id: "scarborough", title: "Scarborough Fair", piece: "Scarborough Fair", composer: "Traditional English",
+    blurb: "Misty folk tune.",
+    palette: "forest", weather: ["fog", "wind"], bars: null, hard: [0.08, 0.3], carColor: "#98a888",
+    load: () => import('../stages/scarborough/chart.js'),
+  },
+  {
+    id: "carolbells", title: "Carol of the Bells", piece: "Carol of the Bells", composer: "Mykola Leontovych",
+    blurb: "Tense, snowy and repeating.",
+    palette: "snow", weather: ["snow", "stars"], bars: null, hard: [0.12, 0.4], carColor: "#2f9e44",
+    load: () => import('../stages/carolbells/chart.js'),
+  },
+  {
+    id: "harkherald", title: "Hark! The Herald Angels Sing", piece: "Hark! The Herald Angels Sing", composer: "Felix Mendelssohn",
+    blurb: "Bright Christmas carol.",
+    palette: "snow", weather: ["snow", "clouds"], bars: null, hard: [0.1, 0.35], carColor: "#d8312c",
+    load: () => import('../stages/harkherald/chart.js'),
+  },
 ];
 // Most recognisable first (Ravi: many players cannot recognise some piano songs, so famous ones lead the list).
-const FAME = ['happybirthday', 'jinglebells', 'silentnight', 'twinkle', 'furelise', 'beethoven5', 'odetojoy', 'weddingmarch', 'joyworld', 'canon', 'cancan', 'turkishmarch', 'auldlangsyne', 'amazinggrace', 'hallelujah', 'williamtell', 'swanlake', 'deckhalls', 'yankeedoodle', 'merrychristmas', 'moonlight', 'clairdelune', 'minuetg', 'mountainking', 'lullaby', 'bluedanube', 'nachtmusik', 'sugarplum', 'entertainer', 'saints', 'greensleeves', 'habanera', 'toreador', 'valkyries', 'radetzky', 'susanna', 'camptown', 'spring', 'hungariandance', 'morningmood', 'donnaemobile', 'night-drive'];
+const FAME = ['happybirthday', 'jinglebells', 'silentnight', 'twinkle', 'furelise', 'beethoven5', 'odetojoy', 'weddingmarch', 'joyworld', 'canon', 'cancan', 'turkishmarch', 'auldlangsyne', 'amazinggrace', 'hallelujah', 'harkherald', 'carolbells', 'nocturne', 'toccata', 'waltzflowers', 'gymnopedie', 'avemaria', 'overture1812', 'pomp', 'newworld', 'williamtell', 'swanlake', 'deckhalls', 'yankeedoodle', 'merrychristmas', 'moonlight', 'clairdelune', 'minuetg', 'mountainking', 'lullaby', 'bluedanube', 'nachtmusik', 'sugarplum', 'entertainer', 'saints', 'greensleeves', 'habanera', 'toreador', 'valkyries', 'radetzky', 'susanna', 'camptown', 'spring', 'hungariandance', 'morningmood', 'donnaemobile', 'preludec', 'funeralmarch', 'dansemacabre', 'sleepingbeauty', 'winterlargo', 'trepak', 'mozart40', 'k545', 'scarborough', 'night-drive'];
 const rank = id => { const i = FAME.indexOf(id); return i < 0 ? 999 : i; };
 LEVELS.sort((a, b) => rank(a.id) - rank(b.id));
 export const levelById = id => LEVELS.find(l => l.id === id) ?? LEVELS[0];

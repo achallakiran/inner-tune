@@ -1,0 +1,10 @@
+X:1
+T:Ave Maria
+C:Franz Schubert, Ellens dritter Gesang, D. 839, 1825
+M:4/4
+L:1/16
+Q:1/4=66
+K:C clef=treble
+"C"c6 B1c1 e4- e3d1 | "Am"c4 z4 "Dm"d4 "G7"c1B1A1B1 | "C"c4 z2 e2 e2d1c1 B1A1"D7"e1^f1 | "Adim"e4 _e3B1 "E7"d3c1 B1d1f1d1 |
+"Am"c6 e1d1 d3B1 "A7"A1^c1e1g1 | "G"d6 B1A1 G4 z2 G2 | "G7"d3d1 d1^c1d1e1 d1e1"C"=c2 z2 c2 | "G7"d3d1 d1^c1d1f1 "Am"=c4 z2 c2 |
+"G"d3d1 e1e1e1d1 "Dm"f2f2 z3 A1 | "Dm"d2d2 c1B1c1_e1 "G7"d6 z2 | "C"c6 B1c1 e4- e3d1 | "C"Hc16 |]

@@ -1,0 +1,12 @@
+X:1
+T:Waltz of the Flowers
+C:Pyotr Ilyich Tchaikovsky, The Nutcracker, Op. 71, 1892
+M:3/4
+L:1/16
+Q:1/4=168
+K:C clef=treble
+"C"e8 B4 | "C"d8 A4 | "G7"c8 F4 | "G7"(3B2c2B2 ^A4 B4 |
+"G7"f8 c4 | "G7"e8 B4 | "C"d8 G4 | "C"(3c2d2c2 B4 c4 |
+"C"e8 B4 | "C"d8 A4 | "G7"c8 F4 | "G7"(3B2c2B2 ^A4 B4 |
+"Fm"f8 c4 | "A7"f8 ^c4 | "Bb"f8 d4 | "G7"g2G2 A2B2 c2d2 |
+"C"e8 B4 | "G7"d8 A4 | "C"Hc12 |]
