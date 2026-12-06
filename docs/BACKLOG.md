@@ -75,6 +75,14 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 ## Session 6 result: ballet stage (first playable)
 - `?game=stage&skin=ballet` (or the Ballet chip in the Stage row): she faces the player on a theatre stage; the stage scrolls toward her one row per key press.
 - Keys are floor positions. Right key: one of 8 moves (seeded per step), played over about 0.45-1.25 s following your press tempo and blended from her current pose. Wrong key: the 0.9 s stumble with the angry face; a hard set piece also throws her back to the clear lane.
-- Fixed stage: the floor, curtains and chandeliers never move; only the next two NPC formations are on stage, stepping forward when you press and leaving to the wings once passed.
+- Fixed stage (formations since Session 6c, see below).
 - Other lanes hold circling NPC dancers (soft) and pedestals or pillars (hard), each baked to one mesh; hit ones are kicked aside.
 - Draw calls about 37-44, triangles 50-80k (NPC dancers are the cost). Real-phone FPS unmeasured; if it is slow, the next step is a lower-detail NPC.
+
+## Session 6c result: ballet formations (S6 redesign)
+- The stage is fixed. Each bar is danced in a formation chosen by `src/modes/ballet/formations.js` (seeded, so a song always gets the same dance): circle for slow bars, line for busy bars, cross-through at phrase ends. First and last bar are the circle; never three of one shape in a row (`node tools/test-formations.mjs`).
+- Circle: lane slots sit on the front arc of a ring marked on the floor, extra dancers orbit the ring around her. Line: slots on a straight line, everyone sways, extras in a back line. Cross: extras cross through the centre behind her while the slot dancers spin.
+- Two partner dancers flank her in a V and always dance the step she should be dancing, also while she stumbles it. They never block her. Obstacle dancers and set pieces are still the misses (a wrong key kicks the one in her lane aside).
+- Anyone passing in front of her turns translucent (per-dancer material opacity). Dance speed follows your press tempo.
+- Camera: front, tilted high so the row ahead reads above the row she is on. A white ring marks the clear slot of the row ahead. On phones dancers are scaled to 0.8 and only one extra dancer is shown.
+- Draw calls about 76-83, triangles 63-95k. Real-phone FPS unmeasured; next step is a lower-detail NPC if it is slow.
