@@ -1,6 +1,7 @@
 // Lane Drive play test: the road, the car and a piano under it. Press the green key; every press moves the road one step.
-// URL options: ?level=night-drive|moonlight  ?pal=forest|desert|night (overrides the level's look)  ?lanes=3|5 (default: 3 portrait, 5 landscape)  ?mode=points|time  ?bend=0 (straight road)
+// URL options: ?level=night-drive|moonlight  ?pal=forest|desert|night (overrides the level's look)  ?lanes=3|5 (default: 3 portrait, 5 landscape)  ?mode=points|time  ?bend=0 (straight road)  ?wx=rain,snow,wind,fog,lightning (weather, combine with commas)
 import { LEVELS, levelById } from './levels.js';
+import { createWeather } from './fx/weather.js';
 import { unlockAudio, playNote } from '../core/audio.js';
 import { buildRows, createRun } from './engine.js';
 import { createLaneWorld } from './world/world.js';
@@ -9,10 +10,13 @@ import { createHud } from './ui/hud.js';
 
 const params = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const SEED = 7, level = levelById(params.get('level')), chart = (await level.load()).default;
+const wx = (params.get('wx') ?? (level.weather || []).join(',')).split(',').filter(Boolean);
 const ROWOPTS = n => ({ lanes: n, seed: SEED, bars: level.bars, hard: level.hard });
 let mode = params.get('mode') === 'time' ? 'time' : 'points', started = false;
 
+let weather;
 const world = createLaneWorld($('world'), { palette: params.get('pal') ?? level.palette, carColor: level.carColor, character: params.get('char') ?? level.character ?? 'car', bend: +(params.get('bend') ?? -1), seed: SEED });
+weather = createWeather(world, wx, { film: !!level.film });
 const hud = createHud($('hud'));
 let run = null, lanes = 0;
 
@@ -31,6 +35,7 @@ function rebuild(first = false) {
   else run.setRows(rows);
   if (n !== lanes || first) { lanes = n; world.setRows(rows, n); }
   world.layout(W, H, KH, LW);
+  weather.resize(W, H - KH);
   piano.layout(W, KH, LW, n);
   document.querySelector('#hud .bar').style.top = (H - KH - 3) + 'px';
   world.teleport(run.state.index, run.state.carLane ?? Math.floor(n / 2));
@@ -70,8 +75,8 @@ if (params.has('go')) { setTimeout(() => $('go').click(), 0); }
 
 addEventListener('resize', () => rebuild());
 addEventListener('orientationchange', () => setTimeout(rebuild, 200));
-world.onContact(ev => { if (ev.strength) navigator.vibrate?.(ev.hard ? [40, 30, 60] : 15); });
+world.onContact(ev => { weather.accent(ev.hard ? 2 : .6); if (ev.strength) navigator.vibrate?.(ev.hard ? [40, 30, 60] : 15); });
 rebuild(true);
-(function loop(now) { world.update(now); world.render(); hud.update(run, now); requestAnimationFrame(loop); })(performance.now());
+(function loop(now) { world.update(now); weather.update(Math.min(.05, (now - (loop.t || now)) / 1000)); loop.t = now; world.render(); hud.update(run, now); requestAnimationFrame(loop); })(performance.now());
 
 window.__lane = { world, get run() { return run; }, press(l) { const el = document.querySelector(`[data-lane="${l}"]`); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); } };
