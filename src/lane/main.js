@@ -15,7 +15,8 @@ const wx = (params.get('wx') ?? (level.weather || []).join(',')).split(',').filt
 const ROWOPTS = n => ({ lanes: n, seed: SEED, bars: level.bars, hard: level.hard });
 let mode = params.get('mode') === 'time' ? 'time' : 'points', started = false;
 
-let weather;
+let weather, dbgRows = [];
+const newRun = () => { dbgRows = buildRows(chart, ROWOPTS(lanes)); return createRun(dbgRows, { mode }); };
 const world = createLaneWorld($('world'), { palette: params.get('pal') ?? level.palette, carColor: level.carColor, character: params.get('char') ?? level.character ?? 'car', bend: +(params.get('bend') ?? -1), seed: SEED });
 weather = createWeather(world, wx, { film: !!level.film });
 const hud = createHud($('hud'));
@@ -85,12 +86,12 @@ $('pRestart').onclick = () => { run.reset(); rebuild(); setPaused(false); };
 addEventListener('keydown', e => { if (e.key === 'Escape') setPaused(!paused); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
 createSongPicker($('pSong'), LEVELS, level.id, id => goLevel(id));
-createChips($('pMode'), [['points', 'Points'], ['time', 'Best Time']], mode, m => { setMode(m); run = createRun(buildRows(chart, ROWOPTS(lanes)), { mode }); rebuild(); setPaused(false); });
+createChips($('pMode'), [['points', 'Points'], ['time', 'Best Time']], mode, m => { setMode(m); run = newRun(); rebuild(); setPaused(false); });
 createChips($('pChar'), [['car', 'Car'], ['bike', 'Bike']], params.get('char') ?? level.character ?? 'car', c => goLevel(level.id, { char: c, mode }));
 createChips($('pWx'), WEATHER_KINDS.map(k => [k, weatherLabel(k)]), weather.kinds, ks => { weather.dispose(); weather = createWeather(world, ks, { film: !!level.film }); const { W, H, KH } = shape(); weather.resize(W, H - KH); }, { multi: true });
 function setMode(m) { mode = m; $('mPoints').classList.toggle('on', m === 'points'); $('mTime').classList.toggle('on', m === 'time'); }
 $('mPoints').onclick = () => setMode('points'); $('mTime').onclick = () => setMode('time'); setMode(mode);
-$('go').onclick = () => { unlockAudio(); started = true; run = createRun(buildRows(chart, ROWOPTS(lanes)), { mode }); rebuild(); $('start').style.display = 'none'; $('pauseBtn').style.display = 'block'; };
+$('go').onclick = () => { unlockAudio(); started = true; run = newRun(); rebuild(); $('start').style.display = 'none'; $('pauseBtn').style.display = 'block'; };
 $('again').onclick = () => { run.reset(); rebuild(); $('end').style.display = 'none'; };
 if (params.has('go')) { setTimeout(() => $('go').click(), 0); }
 
@@ -100,4 +101,4 @@ world.onContact(ev => { weather.accent(ev.hard ? 2 : .6); if (ev.strength) navig
 rebuild(true);
 (function loop(now) { if (!paused) { world.update(now); weather.update(Math.min(.05, (now - (loop.t || now)) / 1000)); } loop.t = now; world.render(); hud.update(run, now); requestAnimationFrame(loop); })(performance.now());
 
-window.__lane = { world, get run() { return run; }, press(l) { const el = document.querySelector(`[data-lane="${l}"]`); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); } };
+window.__lane = { world, get rows() { return dbgRows; }, get run() { return run; }, press(l) { const el = document.querySelector(`[data-lane="${l}"]`); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); } };

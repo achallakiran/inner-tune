@@ -1,6 +1,6 @@
 // One tile of road: builds whatever hazard `kind` is into the kit's current group at (x, z).
 import { pothole, puddle, mud, sand, gravel, roadRock, ragMesh } from './patches.js';
-import { treeLow, makeCar } from './props.js';
+import { makeCar } from './props.js';
 import { LANEW } from './kit.js';
 
 export function ditch(k, x, z) {
@@ -26,11 +26,17 @@ export function npcCar(k, x, z) {
   const c = makeCar(k, '#2a8fa0'); c.position.set(x, 0, z); k.out.add(c);
 }
 
-export function tree(k, x, z) {
-  const t = treeLow(k, 1.1); t.position.set(x, 0, z); k.out.add(t);
+/** A fallen trunk lying across the lane (trees do not grow in the middle of a road). */
+export function log(k, x, z) {
+  const { THREE } = k, g = new THREE.Group(), w = LANEW * 1.02, r = .46;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.08, w, 7), k.mat('#6a4a2c')); trunk.rotation.z = Math.PI / 2; trunk.position.y = r * .95; trunk.castShadow = true; g.add(trunk);
+  for (const sx of [-1, 1]) { const cut = new THREE.Mesh(new THREE.CylinderGeometry(r * .92, r * .92, .06, 7), k.mat('#d9b27c')); cut.rotation.z = Math.PI / 2; cut.position.set(sx * (w / 2 + .01), r * .95, 0); g.add(cut); }
+  for (const [bx, bz, len] of [[-.55, .35, .8], [.3, -.4, .7], [.8, .3, .5]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.06, .1, len, 5), k.mat('#5a3d22')); b.rotation.set(.9 * Math.sign(bz), 0, bx * .3); b.position.set(bx * w * .4, r * 1.5, bz * .6); g.add(b); }
+  const splinters = new THREE.Mesh(new THREE.ConeGeometry(.22, .5, 5), k.mat('#e6c68f')); splinters.position.set(w * .38, .25, .5); splinters.rotation.z = .7; g.add(splinters);
+  g.position.set(x, 0, z); k.out.add(g);
 }
 
-const BUILD = { pothole, puddle, mud, sand, gravel, rock: roadRock, ditch, barrier, car: npcCar, tree };
+const BUILD = { pothole, puddle, mud, sand, gravel, rock: roadRock, ditch, barrier, car: npcCar, log };
 
 export function buildHazard(k, kind, x, z) { (BUILD[kind] ?? pothole)(k, x, z); }
 export { ragMesh };

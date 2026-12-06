@@ -5,10 +5,10 @@
 // right or wrong. A wrong press costs something; a hard tile also throws the car back onto the clear lane.
 
 export const SOFT = ['pothole', 'puddle', 'mud', 'sand', 'gravel'];     // small penalty, car keeps its lane
-export const HARD = ['ditch', 'rock', 'car', 'tree', 'barrier'];        // big penalty, car is thrown back to the clear lane
+export const HARD = ['ditch', 'rock', 'car', 'log', 'barrier'];        // big penalty, car is thrown back to the clear lane
 export const isHard = kind => HARD.includes(kind);
 // What a hard tile is made of (repeats set how common each is: NPC cars are the rarest, so the road is not a traffic jam).
-const HARD_PICK = ['ditch', 'ditch', 'rock', 'rock', 'tree', 'barrier', 'barrier', 'car'];
+const HARD_PICK = ['ditch', 'ditch', 'rock', 'rock', 'log', 'barrier', 'barrier', 'car'];
 
 // Penalties. Points mode loses points and the combo; Best Time mode adds seconds to the clock.
 export const PENALTY = {

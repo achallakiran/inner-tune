@@ -32,13 +32,13 @@ assert.ok(run({ kind: 'pothole', clearX: 0 }).maxY > run({ kind: 'sand', clearX:
 // mud drags forward speed down more than a puddle
 assert.ok(run({ kind: 'mud', clearX: 0 }).b.state.vz !== undefined);
 // every hard surface: spins at least half a turn, hops, is thrown back to the CLEAR lane, settles
-for (const kind of ['ditch', 'rock', 'car', 'tree', 'barrier']) {
+for (const kind of ['ditch', 'rock', 'car', 'log', 'barrier']) {
   const r = run({ kind, clearX: 0 }, 0, 3.2); settled(r.b, 0, -7);
   assert.equal(r.ev.length, 1); assert.equal(r.ev[0].hard, true);
   assert.ok(r.maxYaw > Math.PI * .9, `${kind} spin ${r.maxYaw}`); assert.ok(r.maxYaw < TAU * 2.2, `${kind} spin too wild ${r.maxYaw}`); assert.ok(r.maxY > .1);
 }
 // bigger obstacles hit harder
-assert.ok(run({ kind: 'tree', clearX: 0 }).maxYaw > run({ kind: 'barrier', clearX: 0 }).maxYaw);
+assert.ok(run({ kind: 'log', clearX: 0 }).maxYaw > run({ kind: 'barrier', clearX: 0 }).maxYaw);
 // a character that leans more rolls more
 { const roll = tune => { const b = createBody(tune); b.teleport(0, 0); b.goTo(3.2, -7); let m = 0; for (let i = 0; i < 240; i++) { b.simulate(1 / 120); m = Math.max(m, Math.abs(b.state.roll)); } return m; };
   assert.ok(roll({ lean: 2 }) > roll({ lean: 1 }) * 1.5); }

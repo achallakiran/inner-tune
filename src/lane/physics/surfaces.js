@@ -15,7 +15,7 @@ export const SURFACES = {
   ditch:   { hard: true, impact: 1.0, fx: 'dust' },
   rock:    { hard: true, impact: 1.3, fx: 'debris' },
   car:     { hard: true, impact: 1.2, fx: 'debris' },
-  tree:    { hard: true, impact: 1.4, fx: 'debris' },
+  log:     { hard: true, impact: 1.4, fx: 'debris' },
   barrier: { hard: true, impact: 1.0, fx: 'debris' },
 };
 export const surfaceOf = kind => SURFACES[kind] ?? SURFACES.road;
