@@ -75,14 +75,17 @@ for (let z = -6; z > -SEG; z -= 24) { lamp(cityV, Math.round(-17 / CELL), Math.r
 const cityG = cityV.geometry(); cityG.scale(CELL, CELL, CELL); const cityMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const tiles = [0, 1, 2].map(() => { const m = new THREE.Mesh(cityG, cityMat); scene.add(m); return m; });
 
-// clouds: chunky voxel cloud banks below and beside the sleigh, wrapping like the village
-const cloudV = new Vox(), CC = 1.1;
-function cloud(x, z, y) { const n = 3 + Math.floor(R() * 3), ox = Math.round(x / CC), oz = Math.round(z / CC), oy = Math.round(y / CC); for (let i = 0; i < n; i++) { const w = 3 + Math.floor(R() * 4), d = 3 + Math.floor(R() * 3), h = 1 + Math.floor(R() * 2), dx = Math.floor((R() - .5) * 7), dz = Math.floor((R() - .5) * 5), dy = i % 2; cloudV.box(ox + dx, oy + dy, oz + dz, ox + dx + w, oy + dy + h, oz + dz + d, ['#e8eefc', '#f6f9ff', '#cfd8ec'][Math.floor(R() * 3)]); } }
-for (let i = 0; i < 14; i++) cloud((R() < .5 ? -1 : 1) * (10 + R() * 40), -R() * SEG, 9 + R() * 5);
-for (let i = 0; i < 6; i++) cloud((R() - .5) * 14, -R() * SEG, 11 + R() * 3);
-for (let i = 0; i < 10; i++) cloud((R() < .5 ? -1 : 1) * (16 + R() * 30), -R() * SEG, 16 + R() * 10);
+// clouds: soft rounded voxel cloud banks, low under the flight path and fading out near the camera so they never block the view
+const cloudV = new Vox(), CC = 1.3;
+const SHADE = ['#f4f8ff', '#e6edfa', '#d3ddf2', '#bfcbe6'];
+function blob(v, cx, cy, cz, rx, ry, rz, shade = 0) { for (let x = -rx; x <= rx; x++) for (let y = -ry; y <= ry; y++) for (let z = -rz; z <= rz; z++) { if ((x / rx) ** 2 + (y / ry) ** 2 + (z / rz) ** 2 > 1 || y < -ry * .45) continue; v.set(cx + x, cy + y, cz + z, SHADE[Math.min(3, shade + (y < -ry * .1 ? 1 : 0) + (y < -ry * .3 ? 1 : 0))]); } }
+function cloud(x, z, y) { const ox = Math.round(x / CC), oz = Math.round(z / CC), oy = Math.round(y / CC), n = 3 + Math.floor(R() * 2); for (let i = 0; i < n; i++) blob(cloudV, ox + Math.round((i - n / 2) * 4 + (R() - .5) * 3), oy + Math.round(R() * 2), oz + Math.round((R() - .5) * 4), 4 + Math.floor(R() * 3), 2 + Math.floor(R() * 2), 3 + Math.floor(R() * 2)); }
+for (let i = 0; i < 14; i++) cloud((R() < .5 ? -1 : 1) * (9 + R() * 45), -R() * SEG, 5 + R() * 6);
 const cloudG = cloudV.geometry(); cloudG.scale(CC, CC, CC);
-const cloudTiles = [0, 1, 2].map(() => { const m = new THREE.Mesh(cloudG, new THREE.MeshLambertMaterial({ vertexColors: true })); scene.add(m); return m; });
+const cloudMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .62, depthWrite: false });
+cloudMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.a *= smoothstep(34.0, 80.0, length(vViewPosition));'); };
+const puffMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .9, depthWrite: false });
+const cloudTiles = [0, 1, 2].map(() => { const m = new THREE.Mesh(cloudG, cloudMat); m.renderOrder = 2; scene.add(m); return m; });
 
 // voxel builders: the sleigh with Santa and four reindeer, the target houses (dark and lit), and the things in the way
 const TS = .3, TSL = .24, ALT = 19, TSH = .4, vmat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -116,8 +119,9 @@ const houseCh = houseVox(new Vox(), HX, HZ, HW_, HD, HH, { lit: false, face: 1 }
 const houseGeo = lit => { const g = new Vox(); houseVox(g, HX, HZ, HW_, HD, HH, { wall: WALLS[0], lit, face: 1 }); const q = g.geometry(); q.scale(TSH, TSH, TSH); return q; };
 const houseDark = houseGeo(false), houseLit = houseGeo(true), CHL = [houseCh[0] * TSH, houseCh[1] * TSH, houseCh[2] * TSH];
 const obsG = {
-  mine: vm(new Vox().box(-8, 0, -5, 8, 4, 5, '#e8eefc').box(-5, 4, -4, 5, 8, 4, '#f6f9ff').box(-11, 1, -3, -8, 3, 3, '#cfd8ec').box(8, 1, -3, 11, 3, 3, '#cfd8ec').box(-3, 8, -2, 3, 10, 2, '#ffffff')).geometry,
-  barrier: vm(new Vox().box(-9, 0, -5, 9, 4, 5, '#4a5372').box(-6, 4, -4, 6, 8, 4, '#3a4260').box(-12, 1, -3, -9, 3, 3, '#586084').box(9, 1, -3, 12, 3, 3, '#586084').box(-1, -6, -1, 2, 0, 1, '#ffe24a').box(-2, -9, -1, 1, -6, 1, '#ffe24a').box(-1, -12, -1, 2, -9, 1, '#ffe24a')).geometry,
+  mine: (() => { const v = new Vox(); blob(v, 0, 3, 0, 5, 3, 4, 0); blob(v, -4, 2, 0, 3, 2, 3, 1); blob(v, 4, 2, 0, 3, 2, 3, 1); blob(v, 0, 5, 0, 3, 2, 3, 0); return vm(v, .55).geometry; })(),
+  barrier: (() => { const v = new Vox(), D = ['#5a6488', '#48526f', '#363e5a', '#2a3048']; const sb = (cx, cy, cz, rx, ry, rz, sh) => { for (let x = -rx; x <= rx; x++) for (let y = -ry; y <= ry; y++) for (let z = -rz; z <= rz; z++) { if ((x / rx) ** 2 + (y / ry) ** 2 + (z / rz) ** 2 > 1 || y < -ry * .45) continue; v.set(cx + x, cy + y, cz + z, D[Math.min(3, sh + (y < -ry * .2 ? 1 : 0))]); } };
+    sb(0, 3, 0, 5, 3, 4, 1); sb(-4, 2, 0, 3, 2, 3, 2); sb(4, 2, 0, 3, 2, 3, 2); sb(0, 5, 0, 3, 2, 3, 1); v.box(-1, -5, -1, 1, 0, 1, '#ffe24a').box(-2, -8, -1, 0, -5, 1, '#ffe24a').box(-1, -11, -1, 1, -8, 1, '#ffe24a'); return vm(v, .55).geometry; })(),
   wreck: vm(new Vox().box(-5, 6, -5, 5, 14, 5, '#d9503a').box(-5, 8, -5, 5, 10, 5, '#f4f4f0').box(-3, 14, -3, 3, 17, 3, '#d9503a').box(-3, 3, -3, 3, 6, 3, '#c9a24a').box(-2, 0, -2, 2, 3, 2, '#8a5a3a')).geometry };
 
 // particles: one instanced cube mesh for fire, smoke, debris, sparks
@@ -160,7 +164,7 @@ const locks = Array.from({ length: 5 }, () => { const s = new THREE.Sprite(new T
 
 function ensureRow(r) {
   if (r < 0 || r >= steps.length || objs.has(r)) return; const st = steps[r], list = [];
-  if (st.kind === 'move') for (let l = 0; l < 3; l++) { if (l === st.clear) continue; const m = new THREE.Mesh(obsG[st.obs[l]], vmat); m.userData.kind = st.obs[l]; scene.add(m); list.push({ mesh: m, lane: l, x: laneX(l), kick: null, ph: R() * 6 }); }
+  if (st.kind === 'move') for (let l = 0; l < 3; l++) { if (l === st.clear) continue; const m = new THREE.Mesh(obsG[st.obs[l]], st.obs[l] === 'wreck' ? vmat : puffMat); m.userData.kind = st.obs[l]; scene.add(m); list.push({ mesh: m, lane: l, x: laneX(l), kick: null, ph: R() * 6 }); }
   else { const side = st.side === 'L' ? -1 : 1, m = new THREE.Mesh(houseDark, vmat); m.rotation.y = side < 0 ? 0 : Math.PI; scene.add(m);
     const o = { mesh: m, enemy: true, side, x: side * 11.5, alive: true, angry: false, ph: R() * 6, chim: () => new THREE.Vector3(m.position.x - side * CHL[0], CHL[1], m.position.z - side * CHL[2]) }; list.push(o); }
   objs.set(r, list);
@@ -225,7 +229,7 @@ function fireAt(getPos, onHit, delay = .12) { shells.push({ delay, t: 0, T: .6, 
   // snowfall
   for (let k = 0; k < 2; k++) if (R() < dt * 80) emit({ x: S.x + (R() - .5) * 90, y: 44, z: 10 - R() * 90, vx: -.6 + (R() - .5) * .8, vy: -(2.6 + R() * 1.6), vz: .6 + (R() - .5) * .6, T: 14, s0: .24, s1: .24, c0: SNOW, c1: SNOW, shrink: false });
   // scrolling world
-  const off = S.P * ROW; ttex.offset.y = off / (2 * ROW); tiles.forEach((m, i) => { m.position.z = ((i * SEG + off) % (3 * SEG)) - 2 * SEG + SEG; }); cloudTiles.forEach((m, i) => { m.position.z = ((i * SEG + off * 1.12) % (3 * SEG)) - 2 * SEG + SEG; });
+  const off = S.P * ROW; ttex.offset.y = off / (2 * ROW); tiles.forEach((m, i) => { m.position.z = ((i * SEG + off) % (3 * SEG)) - 2 * SEG + SEG; }); cloudTiles.forEach((m, i) => { m.position.z = ((i * SEG + off) % (3 * SEG)) - 2 * SEG + SEG; });
   for (const tl of tiles) { const tz = tl.position.z;
     for (const f of fires) { const z = f[2] + tz; if (z < -175 || z > 14) continue;
       if (R() < dt * 10) emit({ x: f[0] + (R() - .5) * 1.6, y: f[1], z, vx: (R() - .5), vy: 3 + R() * 2.5, vz: (R() - .5), drag: .5, T: .55 + R() * .4, s0: 1.2, s1: .15, c0: HOT[2], cm: ORANGE, c1: EMBER });
