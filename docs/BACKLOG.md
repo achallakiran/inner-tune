@@ -86,3 +86,10 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 - An NPC passing in front of her turns translucent. Dance speed follows your press tempo.
 - Camera: front, tilted high so the row ahead reads above the row she is on. A white ring marks the clear slot of the row ahead. On phones dancers are scaled to 0.8.
 - Draw calls about 70-76, triangles 25-34k. Real-phone FPS unmeasured; next step is a lower-detail NPC if it is slow.
+
+## Tank stage preview (Session 8, before the game mode)
+- `tank.html`: real 3D preview, not in the game yet. Ruined voxel city (one merged mesh), searchlights, red-orange sky, voxel tank with a turret that swings to 5 lanes and a barrel raised 45 degrees, 3 white keys in front and 2 black keys behind (keys 1-5 on a keyboard).
+- Missiles descend along the 5 lanes; the next 3 (or 5) carry cyan lock-on brackets. A key press lobs a shell at where the oldest missile will be; the right lane destroys it, a wrong lane is a miss and the missile hits the base.
+- Effects: voxel fireball, ground shock ring or air shock bubble, debris with bounce, smoke, muzzle flash, point-light flash, camera shake. All particles are one instanced mesh.
+- Chips: Auto play, Look-ahead 3/5, Wrong keys (auto player sometimes presses the wrong lane). 40 draw calls, about 96k triangles.
+- Next: tank skin and world for the stage mode (rows: correct lane = next missile), hide the Ballet chip.
