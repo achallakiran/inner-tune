@@ -20,7 +20,7 @@ export const createRowsMode = ({ id, label, makeWorld }) => ({
     const newRun = () => { dbgRows = buildRows(chart, ROWOPTS(lanes)); return createRun(dbgRows, { mode: scoring }); };
     function shape() {
       const W = innerWidth, H = innerHeight, portrait = H > W;
-      const war = id === 'stage' && (params.get('skin') ?? level.skin) === 'war';   // the tank: 3 white keys drive, 2 black keys fire
+      const war = id === 'stage' && ['war', 'santa'].includes(params.get('skin') ?? level.skin);   // tank and Santa: 3 white keys steer, 2 black keys fire or drop gifts
       const n = war ? 5 : +params.get('lanes') || (portrait ? 3 : 5);
       const KH = portrait ? Math.round(H * .24) : Math.min(130, Math.max(80, Math.round(H * .25)));
       const LW = portrait ? W : Math.min(W * .62, 640);

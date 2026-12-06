@@ -117,3 +117,8 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 
 ## Backup (_backup/)
 Ballet and Clown stages (code and their tests) moved to `_backup/modes` and `_backup/tools`. They are not wired into the game; the Stage chips are Road, Space, Tank. To bring one back, move it into `src/modes`, import it in `src/modes/stage/index.js` and add its chip in `src/shell/main.js`. The shared voxel builder now lives in `src/lib/vox.js`.
+
+## Santa skin
+- `lane.html?game=stage&skin=santa&level=jinglebells&go=1` (chip "Santa" under Stage). Same five-lane read as Tank: 3 white keys fly the sleigh across three lanes (clouds, storms, balloons in the others), 2 black keys drop a gift into the chimney of the house on that flank. A miss: fly into the obstacle, or the house throws a lump of coal at the sleigh.
+- Night village, snowfall, Santa and four reindeer (Rudolph leads), confetti and gold ring when a gift lands, the house lights up when delivered.
+- TODO: real-phone FPS (about 179k triangles headless); Santa waving; Christmas songs tuned so black-key (gift) steps are not too frequent.
