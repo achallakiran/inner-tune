@@ -120,5 +120,5 @@ Ballet and Clown stages (code and their tests) moved to `_backup/modes` and `_ba
 
 ## Santa skin
 - `lane.html?game=stage&skin=santa&level=jinglebells&go=1` (chip "Santa" under Stage). Same five-lane read as Tank: 3 white keys fly the sleigh across three lanes (clouds, storms, balloons in the others), 2 black keys drop a gift into the chimney of the house on that flank. A miss: fly into the obstacle, or the house throws a lump of coal at the sleigh.
-- Night village, snowfall, Santa and four reindeer (Rudolph leads), confetti and gold ring when a gift lands, the house lights up when delivered.
+- Sleigh flies high over the village among voxel clouds, with a big moon on the horizon ahead, stars and snowflakes. Night village, Santa and four reindeer (Rudolph leads), confetti and gold ring when a gift lands, the house lights up when delivered.
 - TODO: real-phone FPS (about 179k triangles headless); Santa waving; Christmas songs tuned so black-key (gift) steps are not too frequent.

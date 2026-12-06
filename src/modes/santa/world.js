@@ -27,12 +27,12 @@ const LW = 5, HW = 7.5, ROW = 9, SEG = 120;
 { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
   gr.addColorStop(0, '#070b22'); gr.addColorStop(.45, '#14204a'); gr.addColorStop(.78, '#2c3f80'); gr.addColorStop(1, '#5a6fae'); g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.add(new THREE.Mesh(new THREE.SphereGeometry(420, 16, 12), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false })));
-  const sp = []; for (let i = 0; i < 900; i++) { const a = R() * 6.283, y = R() * .95 + .02, r = Math.sqrt(1 - y * y); sp.push(Math.cos(a) * r * 400, y * 400, Math.sin(a) * r * 400); }
-  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: '#ffffff', size: 2.2, sizeAttenuation: false, fog: false })));
-  const moon = new THREE.Mesh(new THREE.CircleGeometry(24, 28), new THREE.MeshBasicMaterial({ color: '#fff4d6', fog: false })); moon.position.set(-120, 150, -330); moon.lookAt(0, 20, 0); scene.add(moon);
-  const halo = new THREE.Mesh(new THREE.CircleGeometry(62, 28), new THREE.MeshBasicMaterial({ color: '#cfe0ff', transparent: true, opacity: .25, fog: false, depthWrite: false })); halo.position.copy(moon.position).multiplyScalar(1.01); halo.lookAt(0, 20, 0); scene.add(halo);
+  const sp = []; for (let i = 0; i < 1500; i++) { const a = R() * 6.283, y = R() * .95 + .02, r = Math.sqrt(1 - y * y); sp.push(Math.cos(a) * r * 400, y * 400, Math.sin(a) * r * 400); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: '#ffffff', size: 2.6, sizeAttenuation: false, fog: false })));
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(46, 36), new THREE.MeshBasicMaterial({ color: '#fff4d6', fog: false })); moon.position.set(-45, 50, -360); moon.lookAt(0, 30, 0); scene.add(moon);
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(100, 32), new THREE.MeshBasicMaterial({ color: '#cfe0ff', transparent: true, opacity: .22, fog: false, depthWrite: false })); halo.position.copy(moon.position).multiplyScalar(1.01); halo.lookAt(0, 30, 0); scene.add(halo);
   for (const [x, y, z, col] of [[-50, 125, -300, '#46f0a0'], [90, 140, -320, '#7a6cff']]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(240, 55), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .13, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.z = -.12; scene.add(m); }
-  for (let i = 0; i < 9; i++) { const h = 40 + R() * 55, m = new THREE.Mesh(new THREE.ConeGeometry(50 + R() * 40, h, 5), new THREE.MeshLambertMaterial({ color: ['#aebfe0', '#9fb2d8', '#c4d2ee'][i % 3], flatShading: true })); m.position.set(-300 + i * 75 + R() * 30, h / 2 - 2, -290 - R() * 40); scene.add(m); } }
+  for (let i = 0; i < 9; i++) { const h = 28 + R() * 34, m = new THREE.Mesh(new THREE.ConeGeometry(50 + R() * 40, h, 5), new THREE.MeshLambertMaterial({ color: ['#aebfe0', '#9fb2d8', '#c4d2ee'][i % 3], flatShading: true })); m.position.set(-300 + i * 75 + R() * 30, h / 2 - 8, -290 - R() * 40); scene.add(m); } }
 const beams = [];
 
 // ground (snow) and the frozen path under the flight lanes (the path texture scrolls one row per key press)
@@ -67,7 +67,7 @@ function pine(v, x0, z0, L, xmas) {
 }
 function snowman(v, x0, z0) { v.box(x0, 0, z0, x0 + 5, 5, z0 + 5, '#f4f8ff').box(x0 + 1, 5, z0 + 1, x0 + 4, 8, z0 + 4, '#f4f8ff').box(x0 + 1, 8, z0 + 1, x0 + 4, 11, z0 + 4, '#f4f8ff').box(x0 + 2, 9, z0 - 1, x0 + 3, 10, z0 + 1, '#ff8a2a').box(x0 + 1, 11, z0 + 1, x0 + 4, 13, z0 + 4, '#222'); }
 function lamp(v, x, z) { v.box(x, 0, z, x + 1, 7, z + 1, '#2a2a33').box(x - 1, 7, z - 1, x + 2, 9, z + 2, '#ffd36b').box(x - 1, 9, z - 1, x + 2, 10, z + 2, '#f4f8ff'); }
-for (let b = 0; b < 20; b++) { const side = b % 2 ? 1 : -1, z = -(R() * (SEG - 16)) - 8, x = side * (17 + R() * 30), r = R(), ox = Math.round(x / CELL), oz = Math.round(z / CELL);
+for (let b = 0; b < 16; b++) { const side = b % 2 ? 1 : -1, z = -(R() * (SEG - 16)) - 8, x = side * (17 + R() * 30), r = R(), ox = Math.round(x / CELL), oz = Math.round(z / CELL);
   if (r < .55) { const w = 8 + Math.floor(R() * 5), d = 8 + Math.floor(R() * 3), h = 5 + Math.floor(R() * 3), ch = houseVox(cityV, ox, oz, w, d, h, { wall: WALLS[Math.floor(R() * 4)], lit: R() < .7, face: side < 0 ? 1 : -1 }); smokes.push([ch[0] * CELL, ch[1] * CELL, ch[2] * CELL]); }
   else if (r < .68) pine(cityV, ox, oz, 5, true); else if (r < .74) snowman(cityV, ox, oz); else { pine(cityV, ox, oz, 3 + Math.floor(R() * 2)); pine(cityV, ox + 4, oz + 3, 3); } }
 for (let i = 0; i < 24; i++) { const side = R() < .5 ? -1 : 1; pine(cityV, Math.round(side * (14 + R() * 42) / CELL), Math.round(-(R() * SEG) / CELL), 2 + Math.floor(R() * 3)); }
@@ -75,8 +75,17 @@ for (let z = -6; z > -SEG; z -= 24) { lamp(cityV, Math.round(-17 / CELL), Math.r
 const cityG = cityV.geometry(); cityG.scale(CELL, CELL, CELL); const cityMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const tiles = [0, 1, 2].map(() => { const m = new THREE.Mesh(cityG, cityMat); scene.add(m); return m; });
 
+// clouds: chunky voxel cloud banks below and beside the sleigh, wrapping like the village
+const cloudV = new Vox(), CC = 1.1;
+function cloud(x, z, y) { const n = 3 + Math.floor(R() * 3), ox = Math.round(x / CC), oz = Math.round(z / CC), oy = Math.round(y / CC); for (let i = 0; i < n; i++) { const w = 3 + Math.floor(R() * 4), d = 3 + Math.floor(R() * 3), h = 1 + Math.floor(R() * 2), dx = Math.floor((R() - .5) * 7), dz = Math.floor((R() - .5) * 5), dy = i % 2; cloudV.box(ox + dx, oy + dy, oz + dz, ox + dx + w, oy + dy + h, oz + dz + d, ['#e8eefc', '#f6f9ff', '#cfd8ec'][Math.floor(R() * 3)]); } }
+for (let i = 0; i < 14; i++) cloud((R() < .5 ? -1 : 1) * (10 + R() * 40), -R() * SEG, 9 + R() * 5);
+for (let i = 0; i < 6; i++) cloud((R() - .5) * 14, -R() * SEG, 11 + R() * 3);
+for (let i = 0; i < 10; i++) cloud((R() < .5 ? -1 : 1) * (16 + R() * 30), -R() * SEG, 16 + R() * 10);
+const cloudG = cloudV.geometry(); cloudG.scale(CC, CC, CC);
+const cloudTiles = [0, 1, 2].map(() => { const m = new THREE.Mesh(cloudG, new THREE.MeshLambertMaterial({ vertexColors: true })); scene.add(m); return m; });
+
 // voxel builders: the sleigh with Santa and four reindeer, the target houses (dark and lit), and the things in the way
-const TS = .3, TSL = .24, ALT = 6.5, TSH = .4, vmat = new THREE.MeshLambertMaterial({ vertexColors: true });
+const TS = .3, TSL = .24, ALT = 19, TSH = .4, vmat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const vm = (v, s = TS) => { const g = v.geometry(); g.scale(s, s, s); return new THREE.Mesh(g, vmat); };
 function buildDeer(nose) {
   const g = new THREE.Group(), c = '#8a5a3a', c2 = '#6a4228', ant = '#e0cfa0';
@@ -160,7 +169,7 @@ function dropRow(r) { for (const o of objs.get(r) ?? []) scene.remove(o.mesh); o
 const enemyOf = r => objs.get(r)?.find(o => o.enemy);
 const rowZ = r => -ROW * (r + 1 - S.P);
 function muzzle() { const dir = S.yawT > 0 ? -1 : S.yawT < 0 ? 1 : 0; return new THREE.Vector3(S.x + dir * 1.1, ALT + 1.3, -.4); }
-function fireAt(getPos, onHit, delay = .12) { shells.push({ delay, t: 0, T: .6, getPos, onHit, p0: null, apex: 3 }); }
+function fireAt(getPos, onHit, delay = .12) { shells.push({ delay, t: 0, T: .6, getPos, onHit, p0: null, apex: 1.5 }); }
 
   const toSteps = rows => rows.map((row, r) => {
     if (row.clear % 2 === 0) return { kind: 'move', clear: row.clear / 2, obs: [0, 1, 2].map(l => { const k = row.haz[l * 2]; return !k ? 'mine' : HARD.includes(k) ? (k === 'car' || k === 'log' ? 'wreck' : 'barrier') : 'mine'; }) };
@@ -210,13 +219,13 @@ function fireAt(getPos, onHit, delay = .12) { shells.push({ delay, t: 0, T: .6, 
   S.yaw += (S.yawT - S.yaw) * damp(10, dt);
   sleigh.position.set(S.x, ALT + Math.sin(t * 2.1) * .22, 0); sleigh.rotation.z = S.yaw * .13 - S.vx * .012; sleigh.rotation.x = clamp(S.vP * .004, -.06, .06) + Math.sin(t * 2.1) * .015;
   for (const d of sleigh.deer) { const a = Math.sin(t * 8 + d.ph) * .7; d.legF.rotation.x = a; d.legB.rotation.x = -a; d.position.y = Math.abs(Math.sin(t * 8 + d.ph)) * .12; if (d.glow) d.glow.scale.setScalar(1 + Math.sin(t * 6) * .25); }
-  shadow.position.set(S.x, .06, -1); shadow.material.opacity = .3 - Math.abs(S.vx) * .004;
+  shadow.visible = false;
   if (R() < dt * 45) emit({ x: S.x + (R() - .5) * 1.4, y: ALT + .6 + R() * .8, z: 3.5, vx: (R() - .5), vy: -.4, vz: 2 + R() * 2, drag: .6, T: .9 + R() * .6, s0: .3, s1: .05, c0: R() < .5 ? GOLD : SNOW, c1: GOLD });
   S.dmg = Math.max(0, S.dmg - dt * .35); if (S.dmg > 0 && R() < dt * 30) emit({ x: S.x + (R() - .5) * 2, y: ALT + 1, z: (R() - .5) * 2, vy: 2 + R() * 2, vx: (R() - .5), vz: (R() - .5), T: 1.2, s0: .5, s1: 1.4, c0: SOOT0, c1: SOOT1 });
   // snowfall
-  for (let k = 0; k < 2; k++) if (R() < dt * 55) emit({ x: S.x + (R() - .5) * 80, y: 24, z: 10 - R() * 80, vx: -.6 + (R() - .5) * .8, vy: -(2.4 + R() * 1.6), vz: .6 + (R() - .5) * .6, T: 8, s0: .15, s1: .15, c0: SNOW, c1: SNOW, shrink: false });
+  for (let k = 0; k < 2; k++) if (R() < dt * 80) emit({ x: S.x + (R() - .5) * 90, y: 44, z: 10 - R() * 90, vx: -.6 + (R() - .5) * .8, vy: -(2.6 + R() * 1.6), vz: .6 + (R() - .5) * .6, T: 14, s0: .24, s1: .24, c0: SNOW, c1: SNOW, shrink: false });
   // scrolling world
-  const off = S.P * ROW; ttex.offset.y = off / (2 * ROW); tiles.forEach((m, i) => { m.position.z = ((i * SEG + off) % (3 * SEG)) - 2 * SEG + SEG; });
+  const off = S.P * ROW; ttex.offset.y = off / (2 * ROW); tiles.forEach((m, i) => { m.position.z = ((i * SEG + off) % (3 * SEG)) - 2 * SEG + SEG; }); cloudTiles.forEach((m, i) => { m.position.z = ((i * SEG + off * 1.12) % (3 * SEG)) - 2 * SEG + SEG; });
   for (const tl of tiles) { const tz = tl.position.z;
     for (const f of fires) { const z = f[2] + tz; if (z < -175 || z > 14) continue;
       if (R() < dt * 10) emit({ x: f[0] + (R() - .5) * 1.6, y: f[1], z, vx: (R() - .5), vy: 3 + R() * 2.5, vz: (R() - .5), drag: .5, T: .55 + R() * .4, s0: 1.2, s1: .15, c0: HOT[2], cm: ORANGE, c1: EMBER });
@@ -251,7 +260,7 @@ function fireAt(getPos, onHit, delay = .12) { shells.push({ delay, t: 0, T: .6, 
   locks.forEach((s, k) => { const stp = steps[S.index + k]; s.visible = !!stp && k < S.look; if (!s.visible) return; const r = S.index + k;
     if (stp.kind === 'fire') { const e = enemyOf(r); s.visible = !!e && e.alive; if (s.visible) s.position.copy(e.chim()).setY(CHL[1] + 1.4); } else s.position.set(laneX(stp.clear), ALT, rowZ(r)); s.scale.setScalar(k ? 3 : 4); s.material.opacity = k ? .6 : 1; });
   beams.forEach((b, i) => { b.rotation.z = Math.sin(t * .35 + i * 2) * .5 + (i ? -.4 : .4); b.rotation.x = Math.cos(t * .27 + i) * .25; });
-  const asp = cam.aspect, sh = shake * .5, cy = S.camYaw; cam.position.set(S.x * .45 + Math.sin(cy) * 22 + (R() - .5) * sh, asp < 1 ? 17 : 13, (asp < 1 ? 20 : 17) * Math.cos(cy) + (R() - .5) * sh); cam.lookAt(S.x * .3, 3.5, -14);
+  const asp = cam.aspect, sh = shake * .5, cy = S.camYaw; cam.position.set(S.x * .45 + Math.sin(cy) * 22 + (R() - .5) * sh, ALT + (asp < 1 ? 10.5 : 6.5), (asp < 1 ? 20 : 17) * Math.cos(cy) + (R() - .5) * sh); cam.lookAt(S.x * .3, ALT - 3, -14);
     },
     render() { renderer.render(scene, cam); },
     dispose() { renderer.dispose(); },
