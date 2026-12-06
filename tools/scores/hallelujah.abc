@@ -1,0 +1,13 @@
+X:1
+T:Hallelujah Chorus
+C:George Frideric Handel, Hallelujah from Messiah, HWV 56, 1741
+M:4/4
+L:1/16
+Q:1/4=100
+K:C clef=treble
+"C"c6 G2 A2G2 z4 | "C"c6 G2 A2G2 z2 c1c1 | "C"c2c2 z2 c1c1 c2c2 z2 c2 | "G7"B2 c4 B2 "C"c4 z4 |
+"G"d6 G2 e2d2 z4 | "G"d6 G2 e2d2 z2 d1d1 | "C"e2d2 z2 d1d1 e2d2 z2 d2 | "C"e2d2 "Am"c4 "G"B4 z4 |
+"G"G8 A4 B4 | "C"c2c2 c6 c2 "G"B4 | "Am"A8 "G"G4 z2 d1d1 | "C"c2B2 z2 d1d1 c2B2 z2 d1d1 |
+"C"e2d2 z2 d1d1 e2d2 z4 | "C"c8 d4 e4 | "F"f2F2 f6 f2 "C"e4 | "G"d8 "C"c4 z2 c1c1 |
+"C"B2G2 z2 B1B1 c2c1c1 d2d2 | "G7"G4 z2 c1B1 A2A2 z2 d2 | "C"c2B2 c2d1c1 B2B1B1 d2B2 | "C"z2 G1G1 c2G2 z2 B1B1 d2B2 |
+"C"z2 G1G1 e2c2 z2 B1B1 c2G2 | "G7"z2 A1A1 d2d2 z2 B1B1 c2c2 | "C"c4 "G"B4 "C"c4 c4 | "C"c4 c4 Hc8 |]

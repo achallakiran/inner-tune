@@ -17,7 +17,7 @@ Value: how much it changes what you see or feel when you play.
 | Q2 (done) | FPS meter plus per-effect toggles in pause menu | S | 0 | low | high | none |
 | Q3 (done) | Auto-quality: drop weather and film when FPS under 40 | S | 0 (saves) | low | high | Q2 |
 | Q4 | Saved best score per song | S | 0 | low | med | none |
-| Q5 | 10 more famous public-domain songs (see list) | S each | 0 | low | high | abc2chart |
+| Q5 (batch 1 done, 42 songs) | 10 more famous public-domain songs | S each | 0 | low | high | abc2chart |
 | Q6 | Santa and reindeer on the road for Jingle Bells (road first, sky later) | M | low | low | med | character interface |
 | Q7 | Colour and sound polish: hit sparkle, better piano sample | M | low | low | med | none |
 | Q8 | Song picker search and favourite star | S | 0 | low | med | none |

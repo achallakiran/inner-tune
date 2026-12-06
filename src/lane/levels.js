@@ -194,9 +194,69 @@ export const LEVELS = [
     load: () => import('../stages/habanera/chart.js'),
   },
   // 'imagine' (a chord-only arrangement) is parked: it needs a music layer that turns chords into melody and rhythm.
+  {
+    id: "silentnight", title: "Silent Night", piece: "Silent Night", composer: "Franz Xaver Gruber",
+    blurb: "A calm snowy night drive. Slow and gentle.",
+    palette: "snow", weather: ["snow", "stars"], bars: null, hard: [0.08, 0.28], carColor: "#c8d8f0",
+    load: () => import('../stages/silentnight/chart.js'),
+  },
+  {
+    id: "deckhalls", title: "Deck the Halls", piece: "Deck the Halls", composer: "Traditional Welsh air",
+    blurb: "Festive and quick, with falling snow.",
+    palette: "snow", weather: ["snow"], bars: null, hard: [0.12, 0.4], carColor: "#2f9e44",
+    load: () => import('../stages/deckhalls/chart.js'),
+  },
+  {
+    id: "joyworld", title: "Joy to the World", piece: "Joy to the World", composer: "Lowell Mason, after Handel",
+    blurb: "Bright and bold, a cheerful snowy run.",
+    palette: "snow", weather: ["snow", "clouds"], bars: null, hard: [0.1, 0.35], carColor: "#d8312c",
+    load: () => import('../stages/joyworld/chart.js'),
+  },
+  {
+    id: "auldlangsyne", title: "Auld Lang Syne", piece: "Auld Lang Syne", composer: "Traditional Scottish",
+    blurb: "A warm, easy night ride to close the year.",
+    palette: "night", weather: ["stars", "fireflies"], bars: null, hard: [0.08, 0.3], carColor: "#e8b23a",
+    load: () => import('../stages/auldlangsyne/chart.js'),
+  },
+  {
+    id: "yankeedoodle", title: "Yankee Doodle", piece: "Yankee Doodle", composer: "Traditional",
+    blurb: "Marching tune, short and snappy.",
+    palette: "forest", weather: ["clouds", "wind"], bars: null, hard: [0.12, 0.4], carColor: "#2a5fd0",
+    load: () => import('../stages/yankeedoodle/chart.js'),
+  },
+  {
+    id: "amazinggrace", title: "Amazing Grace", piece: "Amazing Grace", composer: "John Newton, tune New Britain",
+    blurb: "Slow and open, a quiet country road.",
+    palette: "forest", weather: ["fog"], bars: null, hard: [0.08, 0.28], carColor: "#8aa0b8",
+    load: () => import('../stages/amazinggrace/chart.js'),
+  },
+  {
+    id: "clairdelune", title: "Clair de Lune", piece: "Clair de Lune", composer: "Claude Debussy",
+    blurb: "Dreamy and long, moonlit and soft.",
+    palette: "dream", weather: ["stars", "fireflies"], bars: null, hard: [0.08, 0.3], carColor: "#b8a8e8",
+    load: () => import('../stages/clairdelune/chart.js'),
+  },
+  {
+    id: "minuetg", title: "Minuet in G", piece: "Minuet in G", composer: "Christian Petzold",
+    blurb: "A tidy baroque dance, steady and light.",
+    palette: "forest", weather: ["petals"], bars: null, hard: [0.1, 0.35], carColor: "#e8c24a",
+    load: () => import('../stages/minuetg/chart.js'),
+  },
+  {
+    id: "hallelujah", title: "Hallelujah Chorus", piece: "Hallelujah Chorus", composer: "George Frideric Handel",
+    blurb: "Grand and loud, with storm and lightning.",
+    palette: "night", weather: ["lightning", "rain"], bars: null, hard: [0.14, 0.45], carColor: "#f0d060",
+    load: () => import('../stages/hallelujah/chart.js'),
+  },
+  {
+    id: "merrychristmas", title: "We Wish You a Merry Christmas", piece: "We Wish You a Merry Christmas", composer: "Traditional English carol",
+    blurb: "Short and jolly. Santa season.",
+    palette: "snow", weather: ["snow"], bars: null, hard: [0.1, 0.35], carColor: "#d8312c",
+    load: () => import('../stages/merrychristmas/chart.js'),
+  },
 ];
 // Most recognisable first (Ravi: many players cannot recognise some piano songs, so famous ones lead the list).
-const FAME = ['happybirthday', 'jinglebells', 'twinkle', 'furelise', 'beethoven5', 'odetojoy', 'weddingmarch', 'canon', 'cancan', 'turkishmarch', 'williamtell', 'swanlake', 'moonlight', 'mountainking', 'lullaby', 'bluedanube', 'nachtmusik', 'sugarplum', 'entertainer', 'saints', 'greensleeves', 'habanera', 'toreador', 'valkyries', 'radetzky', 'susanna', 'camptown', 'spring', 'hungariandance', 'morningmood', 'donnaemobile', 'night-drive'];
+const FAME = ['happybirthday', 'jinglebells', 'silentnight', 'twinkle', 'furelise', 'beethoven5', 'odetojoy', 'weddingmarch', 'joyworld', 'canon', 'cancan', 'turkishmarch', 'auldlangsyne', 'amazinggrace', 'hallelujah', 'williamtell', 'swanlake', 'deckhalls', 'yankeedoodle', 'merrychristmas', 'moonlight', 'clairdelune', 'minuetg', 'mountainking', 'lullaby', 'bluedanube', 'nachtmusik', 'sugarplum', 'entertainer', 'saints', 'greensleeves', 'habanera', 'toreador', 'valkyries', 'radetzky', 'susanna', 'camptown', 'spring', 'hungariandance', 'morningmood', 'donnaemobile', 'night-drive'];
 const rank = id => { const i = FAME.indexOf(id); return i < 0 ? 999 : i; };
 LEVELS.sort((a, b) => rank(a.id) - rank(b.id));
 export const levelById = id => LEVELS.find(l => l.id === id) ?? LEVELS[0];

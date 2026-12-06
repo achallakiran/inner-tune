@@ -13,6 +13,13 @@
   "rows5": "ce10c0fae3c8",
   "n5": 309
  },
+ "silentnight": {
+  "chart": "a251695c5c19",
+  "rows3": "de6ca0f07d8f",
+  "n3": 92,
+  "rows5": "fbc98f147b92",
+  "n5": 92
+ },
  "twinkle": {
   "chart": "f8a7f58b418c",
   "rows3": "82e50e6e802c",
@@ -48,6 +55,13 @@
   "rows5": "8722f9e82394",
   "n5": 166
  },
+ "joyworld": {
+  "chart": "6c7f0bcc72fd",
+  "rows3": "b9c7710930ff",
+  "n3": 171,
+  "rows5": "d3c756a7345d",
+  "n5": 171
+ },
  "canon": {
   "chart": "03802c7395ee",
   "rows3": "44c804ef6b1f",
@@ -69,6 +83,27 @@
   "rows5": "e224cdc07182",
   "n5": 274
  },
+ "auldlangsyne": {
+  "chart": "6b608aed355f",
+  "rows3": "ec5df8452d5b",
+  "n3": 112,
+  "rows5": "4aeba47523f3",
+  "n5": 112
+ },
+ "amazinggrace": {
+  "chart": "cd59b82bce32",
+  "rows3": "69f607107671",
+  "n3": 64,
+  "rows5": "4c1e254b3507",
+  "n5": 64
+ },
+ "hallelujah": {
+  "chart": "38197c4bf1a8",
+  "rows3": "abd203178d98",
+  "n3": 136,
+  "rows5": "eb2b77614fe8",
+  "n5": 136
+ },
  "williamtell": {
   "chart": "ccae7bcf1382",
   "rows3": "d634c291eb11",
@@ -83,12 +118,47 @@
   "rows5": "8dcb8492516c",
   "n5": 116
  },
+ "deckhalls": {
+  "chart": "45038922e78b",
+  "rows3": "8df340411e91",
+  "n3": 136,
+  "rows5": "dcbe8aee4ac3",
+  "n5": 136
+ },
+ "yankeedoodle": {
+  "chart": "73d5cba4f70e",
+  "rows3": "e7280a8f97c4",
+  "n3": 228,
+  "rows5": "0231eace79a5",
+  "n5": 228
+ },
+ "merrychristmas": {
+  "chart": "85b5ee226405",
+  "rows3": "d1a82562c1ef",
+  "n3": 162,
+  "rows5": "d7d75623384b",
+  "n5": 162
+ },
  "moonlight": {
   "chart": "c6c4d9047981",
   "rows3": "4b86eaf382d9",
   "n3": 344,
   "rows5": "9819f111935b",
   "n5": 344
+ },
+ "clairdelune": {
+  "chart": "3ba08ff51b15",
+  "rows3": "6244e43fb4c2",
+  "n3": 280,
+  "rows5": "43b0f9dee525",
+  "n5": 280
+ },
+ "minuetg": {
+  "chart": "d15d63fe574c",
+  "rows3": "e5e9bb681092",
+  "n3": 126,
+  "rows5": "f7d2f8b99ead",
+  "n5": 126
  },
  "mountainking": {
   "chart": "c830380dae75",
