@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { registerSkin } from '../../engine/skins.js';
 import { HARD } from '../../lane/engine.js';
-import { Vox } from '../ballet/dancer.js';
+import { Vox } from '../../lib/vox.js';
 
 registerSkin({ id: 'war', label: 'Tank', weather: [] });
 

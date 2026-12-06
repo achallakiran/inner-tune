@@ -114,3 +114,6 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 - Deserted mud-brick town: shelled houses, turquoise domes, minarets, wind towers, courtyard walls, dunes; fires and smoke columns.
 - Helicopters bigger and more common (60% of enemies); stronger blasts (fireball ramp, smoke column, sand dust ring, sparks, debris, flash, scorch decals).
 - TODO: check real-phone FPS (~162k tris, 46-51 calls headless); trim city tiles if slow.
+
+## Backup (_backup/)
+Ballet and Clown stages (code and their tests) moved to `_backup/modes` and `_backup/tools`. They are not wired into the game; the Stage chips are Road, Space, Tank. To bring one back, move it into `src/modes`, import it in `src/modes/stage/index.js` and add its chip in `src/shell/main.js`. The shared voxel builder now lives in `src/lib/vox.js`.
