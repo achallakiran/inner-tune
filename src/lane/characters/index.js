@@ -4,6 +4,7 @@
 // Adding a character = one file with that shape + one line here. The world, physics and levels need no changes.
 import car from './car.js';
 import bike from './bike.js';
+import clown from './clown.js';
 
-export const CHARACTERS = { car, bike };
+export const CHARACTERS = { car, bike, clown };
 export const getCharacter = id => CHARACTERS[id] ?? CHARACTERS.car;

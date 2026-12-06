@@ -116,10 +116,11 @@ Entry condition: Phase 6 finished without interface changes. Notes become incomi
 
 ## 5. Decisions needed from Ravi
 
-Listed without a preferred answer. Each changes scope.
+Listed without a preferred answer. Each changes scope. Items 1 and 2 are now decided; 3 to 6 are open.
 
-1. **Circus mount:** ball (as first described) or unicycle (as in the reference image). Ball: simpler model, more wobble. Unicycle: closer to the reference, more parts to model and animate.
-2. **Circus timing:** one step per press (same rule as Lane Drive, balls arrive when you press) or continuous falling on the beat (balls fall whether or not you press). Step-per-press reuses the rules unchanged. Continuous needs a new timing and scoring model.
+1. ~~Circus mount~~ **Decided (Ravi, 2026-12-06): unicycle.**
+2. ~~Circus timing~~ **Decided (Ravi, 2026-12-06): objects fall from above on the beat, but each key press still moves the world one step** (same rule as Lane Drive). Continuous no-press falling is out of scope.
+   Also confirmed from the concept art: same behind-the-player camera and road as Lane Drive; the clown rides the road on a unicycle, turned to face the player; one bright catch ball per row, soft hazards (pies, rubber ducks) and hard hazards (bowling pins, anvils) in the other lanes. Concept frames were approved as-is.
 3. **Director rules source:** hand-written rules only, or hand-written rules plus an optional offline helper that suggests rule tweaks which you approve. (Your stated preference elsewhere is deterministic, low-drift designs; either option keeps the runtime deterministic.)
 4. **Score sources:** keep using the community ABC collection (licence not stated), or move to scores with clear licences (for example, Mutopia) as they are found. Affects trust in note accuracy and licensing.
 5. **Performance target:** which phone is the minimum, and what frame rate counts as acceptable.
