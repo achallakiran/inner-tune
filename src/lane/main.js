@@ -69,8 +69,25 @@ function finish() {
 if (level.film) document.body.classList.add('film');
 if (level.look) document.body.classList.add('look-' + level.look);
 $('lvTitle').textContent = level.title; $('lvPiece').textContent = `${level.piece} · ${level.composer}`; $('lvBlurb').textContent = level.blurb;
+// ---- rejected songs (kept on this device; the pause menu rejects the current song, the Rejected list restores or copies them)
+const REJ_KEY = 'innertune.rejected';
+const loadRej = () => { try { return JSON.parse(localStorage.getItem(REJ_KEY) || '[]'); } catch { return []; } };
+const saveRej = a => { try { localStorage.setItem(REJ_KEY, JSON.stringify(a)); } catch {} };
+let rejected = loadRej();
+const visible = () => LEVELS.filter(l => !rejected.includes(l.id) || l.id === level.id);
+const nextAfter = id => { const v = LEVELS.filter(l => !rejected.includes(l.id)); const i = LEVELS.findIndex(l => l.id === id); return (LEVELS.slice(i + 1).concat(LEVELS.slice(0, i)).find(l => v.includes(l)) ?? LEVELS[0]).id; };
+function reject(id) { if (!rejected.includes(id)) rejected.push(id); saveRej(rejected); goLevel(nextAfter(id)); }
+function showRej() {
+  $('rejList').innerHTML = rejected.length ? rejected.map(id => { const l = LEVELS.find(x => x.id === id); return `<li><span>${l ? l.title : id}</span><button data-id="${id}">Restore</button></li>`; }).join('') : '<li><span>Nothing rejected yet.</span></li>';
+  $('rej').style.display = 'flex'; $('pRejList').textContent = `Rejected (${rejected.length})`;
+}
+$('rejList').onclick = e => { const b = e.target.closest('button'); if (!b) return; rejected = rejected.filter(x => x !== b.dataset.id); saveRej(rejected); showRej(); };
+$('rejClose').onclick = () => { $('rej').style.display = 'none'; };
+$('rejCopy').onclick = () => { const t = rejected.map(id => LEVELS.find(x => x.id === id)?.title ?? id).join(', '); navigator.clipboard?.writeText(t).catch(() => {}); $('rejCopy').textContent = 'Copied'; setTimeout(() => { $('rejCopy').textContent = 'Copy list'; }, 1200); };
+$('pRejList').onclick = showRej; $('pRejList').textContent = `Rejected (${rejected.length})`;
+$('pReject').onclick = () => reject(level.id); $('sReject').onclick = () => reject(level.id);
 const goLevel = (id, extra = {}) => { const q = new URLSearchParams(location.search); q.set('level', id); q.delete('wx'); q.delete('pal'); q.set('go', '1'); for (const [k, v] of Object.entries(extra)) v == null ? q.delete(k) : q.set(k, v); location.search = q.toString(); };
-createSongPicker($('levels'), LEVELS, level.id, id => { const q = new URLSearchParams(location.search); q.set('level', id); q.delete('wx'); q.delete('pal'); q.delete('go'); location.search = q.toString(); });
+createSongPicker($('levels'), visible(), level.id, id => { const q = new URLSearchParams(location.search); q.set('level', id); q.delete('wx'); q.delete('pal'); q.delete('go'); location.search = q.toString(); });
 
 // ---- pause menu
 let paused = false, pausedAt = 0;
@@ -85,7 +102,7 @@ $('pResume').onclick = () => setPaused(false);
 $('pRestart').onclick = () => { run.reset(); rebuild(); setPaused(false); };
 addEventListener('keydown', e => { if (e.key === 'Escape') setPaused(!paused); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
-createSongPicker($('pSong'), LEVELS, level.id, id => goLevel(id));
+createSongPicker($('pSong'), visible(), level.id, id => goLevel(id));
 createChips($('pMode'), [['points', 'Points'], ['time', 'Best Time']], mode, m => { setMode(m); run = newRun(); rebuild(); setPaused(false); });
 createChips($('pChar'), [['car', 'Car'], ['bike', 'Bike']], params.get('char') ?? level.character ?? 'car', c => goLevel(level.id, { char: c, mode }));
 createChips($('pWx'), WEATHER_KINDS.map(k => [k, weatherLabel(k)]), weather.kinds, ks => { weather.dispose(); weather = createWeather(world, ks, { film: !!level.film }); const { W, H, KH } = shape(); weather.resize(W, H - KH); }, { multi: true });

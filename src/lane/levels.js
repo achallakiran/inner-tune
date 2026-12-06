@@ -195,4 +195,8 @@ export const LEVELS = [
   },
   // 'imagine' (a chord-only arrangement) is parked: it needs a music layer that turns chords into melody and rhythm.
 ];
+// Most recognisable first (Ravi: many players cannot recognise some piano songs, so famous ones lead the list).
+const FAME = ['happybirthday', 'jinglebells', 'twinkle', 'furelise', 'beethoven5', 'odetojoy', 'weddingmarch', 'canon', 'cancan', 'turkishmarch', 'williamtell', 'swanlake', 'moonlight', 'mountainking', 'lullaby', 'bluedanube', 'nachtmusik', 'sugarplum', 'entertainer', 'saints', 'greensleeves', 'habanera', 'toreador', 'valkyries', 'radetzky', 'susanna', 'camptown', 'spring', 'hungariandance', 'morningmood', 'donnaemobile', 'night-drive'];
+const rank = id => { const i = FAME.indexOf(id); return i < 0 ? 999 : i; };
+LEVELS.sort((a, b) => rank(a.id) - rank(b.id));
 export const levelById = id => LEVELS.find(l => l.id === id) ?? LEVELS[0];

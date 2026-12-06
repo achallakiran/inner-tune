@@ -1,0 +1,52 @@
+# Inner Tune backlog: complexity and cost
+
+Pick quick wins and engine work in parallel. Effort: **S** under half a day, **M** 1 to 2 days, **L** 3 to 5 days, **XL** a week or more.
+Perf cost is the runtime hit on a phone: **0** none, **low** under 1 ms/frame, **med** 1 to 3 ms, **high** over 3 ms (must be toggleable).
+Value: how much it changes what you see or feel when you play.
+
+## Decisions (Ravi, latest)
+- Director rules: a seeded randomiser first; constraints are added later.
+- Songs: a list ordered by fame plus a reject list. Rejecting happens while playing. Famous public-domain music that fits the vibe is welcome.
+- Performance: stay at the most optimal level. Any visual feature that hurts frame rate gets switched off.
+- Stages: clown has no road, white background, bigger clown. Ballet is on a theatre stage, not a road. Jingle Bells has Santa and reindeer running over clouds and sky.
+
+## Quick features (do alongside engine work)
+| # | Item | Effort | Perf cost | Risk | Value | Needs |
+|---|------|--------|-----------|------|-------|-------|
+| Q1 | Reject list and fame order (done) | S | 0 | low | high | none |
+| Q2 | FPS meter plus per-effect toggles in pause menu | S | 0 | low | high | none |
+| Q3 | Auto-quality: drop weather and film when FPS under 40 | S | 0 (saves) | low | high | Q2 |
+| Q4 | Saved best score per song | S | 0 | low | med | none |
+| Q5 | 10 more famous public-domain songs (see list) | S each | 0 | low | high | abc2chart |
+| Q6 | Santa and reindeer on the road for Jingle Bells (road first, sky later) | M | low | low | med | character interface |
+| Q7 | Colour and sound polish: hit sparkle, better piano sample | M | low | low | med | none |
+| Q8 | Song picker search and favourite star | S | 0 | low | med | none |
+
+## Engine work (build in this order)
+| # | Item | Effort | Perf cost | Risk | Value | Needs |
+|---|------|--------|-----------|------|-------|-------|
+| E0 | Safety net: `tools/test-all.mjs`, golden snapshot of every chart | M | 0 | low | high | none |
+| E1 | Song format v1 (notes, chords, bars, tempo, credit) and loader | M | 0 | low | high | E0 |
+| E2 | Mode interface (`init/step/render/dispose`); Lane Drive becomes one mode | L | 0 | med | very high | E1 |
+| E3 | Analyser: notes to chords, sections, energy, hand split | L | 0 | med | high | E1 |
+| E4 | Stage director: seeded randomiser picks rules per section; constraints later | M | 0 | low | high | E3 |
+| E5 | Skin layer: palette, props, character, weather as one StageSpec | M | 0 | med | high | E2 |
+| E6 | Stage mode: no road, free background, one character, props on the beat | L | med | med | very high | E2, E5 |
+| E7 | Perf budget service: per-frame timing, feature tiers, auto-disable | M | 0 (saves) | low | very high | Q2 |
+
+## Stage modes (each is a skin on E6, so cheap once E6 exists)
+| # | Stage | Effort | Perf cost | Notes |
+|---|-------|--------|-----------|-------|
+| S1 | Clown on a unicycle, white background, bigger model | M | low | no road; props fall on the beat; press still moves one step |
+| S2 | Voxel ballerina on a theatre stage (spotlights, chandeliers, curtains) | L | med | refs: pixel ballerina, chandelier theatre, shattered voxels, pink anime; shatter is an instanced particle burst |
+| S3 | Jingle Bells: Santa sleigh and reindeer over clouds and sky | L | med | clouds are merged low-poly; reindeer hop on the beat |
+| S4 | Tank shooter (head turns in 3D, missiles on the beat) | XL | high | future; needs E6 plus aiming |
+
+## Performance budget (rules)
+- Target 60 fps on a mid phone; floor 40.
+- Draw calls under 150, triangles under 80k, particles under 600 instanced.
+- Every heavy effect (film grain, dream glow, weather, shatter) registers a cost and a toggle; E7 turns them off in order of cost when FPS drops.
+- Check on a real phone before each release (still open).
+
+## Suggested next picks
+Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.

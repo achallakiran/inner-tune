@@ -149,3 +149,10 @@ Listed without a preferred answer. Each changes scope. Items 1 and 2 are now dec
 
 1. Phase 0: golden snapshot and `test-all` command, pushed on its own.
 2. Phase 1: `Song` format and adapters, pushed with all 32 levels passing.
+
+## Decisions update
+- Director: seeded randomiser now; constraints later.
+- Scores: song list ordered by fame plus a reject list (in the game now).
+- Performance: optimal first; features that hurt frame rate are toggled off (see docs/BACKLOG.md E7).
+- Build order: pick from docs/BACKLOG.md, mixing quick features and engine steps.
+- Clown mode is now a roadless white-background stage with a bigger clown. Ballet and Santa/reindeer are stage modes too.

@@ -80,3 +80,12 @@ body.look-dream #film .vig { background: radial-gradient(ellipse at 50% 40%, rgb
 body.look-dream #film .grain, body.look-dream #film .scr { display: none; }
 body.look-dream #film::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, rgba(255,214,240,.30), rgba(255,214,240,0) 60%); mix-blend-mode: screen; animation: breathe 7s ease-in-out infinite; }
 @keyframes breathe { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
+
+#rej { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 9; background: rgba(8,10,24,.8); font-family: var(--comic); padding: 12px; }
+#rej .card { width: min(92vw, 460px); max-height: 88vh; overflow: auto; background: #fff7d6; color: var(--ink); border: 4px solid var(--ink); border-radius: 10px; box-shadow: 8px 8px 0 var(--ink); padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+#rej h1 { align-self: center; font-size: 36px; font-weight: 400; color: #ffd34d; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--ink); }
+#rej ul { list-style: none; display: flex; flex-direction: column; gap: 6px; } #rej li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 20px; border-bottom: 2px dashed #c9bfa8; padding-bottom: 4px; }
+#rej button { font-family: var(--comic); font-size: 18px; text-transform: uppercase; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 6px; padding: 5px 12px 3px; box-shadow: 3px 3px 0 var(--ink); }
+#rej button.on { background: #ffd34d; }
+#pause .row.btns.small button { font-size: 15px; padding: 5px 10px 3px; }
+#sReject { font-size: 15px !important; }

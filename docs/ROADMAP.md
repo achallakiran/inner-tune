@@ -77,3 +77,6 @@ Fixed by Ravi: unicycle; same road and camera as Lane Drive; clown faces the pla
 ## Done-when for the whole roadmap
 
 A new song is added with a score file and a few metadata lines and plays well in both games with a generated stage; a look or weather is one file; tests catch any change to existing levels; the game runs smoothly on the target phone.
+
+## Decisions answered
+Director rules = seeded randomiser; scores = song list + reject list; performance = optimal, drop what hurts; build order = backlog metrics (docs/BACKLOG.md). New stages: roadless clown, ballet theatre, Santa and reindeer in the sky.
