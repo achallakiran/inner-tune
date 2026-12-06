@@ -42,7 +42,7 @@ Layers (each swappable): **music** (chart + `tools/chords2chart.mjs`, `ly2chart.
 
 The *The Entertainer* level (Joplin, 1902, public domain; `tools/abc2chart.mjs` turns an ABC score into a chart) plays in a black-and-white silent-film look (`film:true`: grey palette, grain, vignette, flicker, scratches). The *Imagine* level is parked: a chord-only chart needs a music layer that turns chords into melody and rhythm.
 
-Code: `src/lane/engine.js` (rules, no graphics; `node tools/test-lane.mjs`), `src/lane/world/` (road, patches, props, camera), `src/lane/ui/` (piano, score), `src/lane/main.js`.
+Code: `src/lane/engine.js` (rules, no graphics; `node tools/test-lane.mjs`), `src/lane/world/` (road, patches, props, camera), `src/lane/ui/` (piano, score), `src/shell/main.js` (menus, pause, reject list, effects), `src/modes/lane/` (Lane Drive as a mode), `src/engine/registry.js`. Add a game with `registerMode({id, label, create(ctx)})`; try `?game=blank`.
 
 ## Structure
 

@@ -27,7 +27,7 @@ Value: how much it changes what you see or feel when you play.
 |---|------|--------|-----------|------|-------|-------|
 | E0 (done) | Safety net: `tools/test-all.mjs`, golden snapshot of every chart | M | 0 | low | high | none |
 | E1 (done) | Song format v1 (notes, chords, bars, tempo, credit) and loader | M | 0 | low | high | E0 |
-| E2 | Mode interface (`init/step/render/dispose`); Lane Drive becomes one mode | L | 0 | med | very high | E1 |
+| E2 (done) | Mode interface (`init/step/render/dispose`); Lane Drive becomes one mode | L | 0 | med | very high | E1 |
 | E3 | Analyser: notes to chords, sections, energy, hand split | L | 0 | med | high | E1 |
 | E4 | Stage director: seeded randomiser picks rules per section; constraints later | M | 0 | low | high | E3 |
 | E5 | Skin layer: palette, props, character, weather as one StageSpec | M | 0 | med | high | E2 |

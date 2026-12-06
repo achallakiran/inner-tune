@@ -156,3 +156,11 @@ Listed without a preferred answer. Each changes scope. Items 1 and 2 are now dec
 - Performance: optimal first; features that hurt frame rate are toggled off (see docs/BACKLOG.md E7).
 - Build order: pick from docs/BACKLOG.md, mixing quick features and engine steps.
 - Clown mode is now a roadless white-background stage with a bigger clown. Ballet and Santa/reindeer are stage modes too.
+
+## Session 2 result (mode interface)
+- `src/engine/registry.js`: `registerMode`, `getMode`; mode contract documented at the top of the file.
+- `src/modes/lane/index.js`: Lane Drive as a mode. `src/modes/blank/`: tiny second mode proving the interface (`?game=blank`).
+- `src/shell/main.js`: menus, pause, reject list, effects, weather, FPS. It never touches rows, lanes or the world.
+- Checked: golden snapshot (61 songs), scripted play-through state on 8 songs in portrait and landscape, screenshot diffs of start, play-strip and pause screens.
+- One intended difference: weather now shows on the start screen (before, it was only sized after the first tap).
+- Still to move: lane files remain under `src/lane/` (engine, world, ui, fx) and are imported by the mode; they move when a second mode needs to share them.
