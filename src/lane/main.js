@@ -1,7 +1,7 @@
 // Lane Drive play test: the road, the car and a piano under it. Press the green key; every press moves the road one step.
-// URL options: ?level=night-drive|moonlight  ?pal=forest|desert|night (overrides the level's look)  ?lanes=3|5 (default: 3 portrait, 5 landscape)  ?mode=points|time  ?bend=0 (straight road)  ?wx=rain,snow,wind,fog,lightning (weather, combine with commas)
+// URL options: ?level=night-drive|moonlight  ?pal=forest|desert|night (overrides the level's look)  ?lanes=3|5 (default: 3 portrait, 5 landscape)  ?mode=points|time  ?bend=0 (straight road)  ?wx=rain,snow,wind,fog,lightning,stars,clouds,fireflies,petals (weather, combine with commas)
 import { LEVELS, levelById } from './levels.js';
-import { createWeather, WEATHER_KINDS } from './fx/weather.js';
+import { createWeather, WEATHER_KINDS, weatherLabel } from './fx/weather.js';
 import { createSongPicker, createChips } from './ui/menu.js';
 import { unlockAudio, playNote } from '../core/audio.js';
 import { buildRows, createRun } from './engine.js';
@@ -66,6 +66,7 @@ function finish() {
 }
 
 if (level.film) document.body.classList.add('film');
+if (level.look) document.body.classList.add('look-' + level.look);
 $('lvTitle').textContent = level.title; $('lvPiece').textContent = `${level.piece} · ${level.composer}`; $('lvBlurb').textContent = level.blurb;
 const goLevel = (id, extra = {}) => { const q = new URLSearchParams(location.search); q.set('level', id); q.delete('wx'); q.delete('pal'); q.set('go', '1'); for (const [k, v] of Object.entries(extra)) v == null ? q.delete(k) : q.set(k, v); location.search = q.toString(); };
 createSongPicker($('levels'), LEVELS, level.id, id => { const q = new URLSearchParams(location.search); q.set('level', id); q.delete('wx'); q.delete('pal'); q.delete('go'); location.search = q.toString(); });
@@ -86,7 +87,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) setPa
 createSongPicker($('pSong'), LEVELS, level.id, id => goLevel(id));
 createChips($('pMode'), [['points', 'Points'], ['time', 'Best Time']], mode, m => { setMode(m); run = createRun(buildRows(chart, ROWOPTS(lanes)), { mode }); rebuild(); setPaused(false); });
 createChips($('pChar'), [['car', 'Car'], ['bike', 'Bike']], params.get('char') ?? level.character ?? 'car', c => goLevel(level.id, { char: c, mode }));
-createChips($('pWx'), WEATHER_KINDS.map(k => [k, k[0].toUpperCase() + k.slice(1)]), weather.kinds, ks => { weather.dispose(); weather = createWeather(world, ks, { film: !!level.film }); const { W, H, KH } = shape(); weather.resize(W, H - KH); }, { multi: true });
+createChips($('pWx'), WEATHER_KINDS.map(k => [k, weatherLabel(k)]), weather.kinds, ks => { weather.dispose(); weather = createWeather(world, ks, { film: !!level.film }); const { W, H, KH } = shape(); weather.resize(W, H - KH); }, { multi: true });
 function setMode(m) { mode = m; $('mPoints').classList.toggle('on', m === 'points'); $('mTime').classList.toggle('on', m === 'time'); }
 $('mPoints').onclick = () => setMode('points'); $('mTime').onclick = () => setMode('time'); setMode(mode);
 $('go').onclick = () => { unlockAudio(); started = true; run = createRun(buildRows(chart, ROWOPTS(lanes)), { mode }); rebuild(); $('start').style.display = 'none'; $('pauseBtn').style.display = 'block'; };

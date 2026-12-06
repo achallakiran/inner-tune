@@ -72,3 +72,11 @@ body.film #world { filter: grayscale(1) contrast(1.12) brightness(.98); animatio
   #pause .card { gap: 6px; padding: 8px 14px 12px; } #pause .card h1 { font-size: 30px; } #pause .row label { font-size: 18px; flex-basis: 66px; } #pause .chips button { font-size: 14px; padding: 4px 8px 2px; }
   .plist { max-height: 55vh; }
 }
+
+/* dreamy look (levels with look:'dream'): a soft glow and a slowly breathing pastel haze over the world */
+body.look-dream #world { filter: saturate(1.12) brightness(1.06) contrast(.94) blur(.35px); }
+body.look-dream #film { display: block; }
+body.look-dream #film .vig { background: radial-gradient(ellipse at 50% 40%, rgba(255,230,250,0) 40%, rgba(120,90,190,.38) 100%); }
+body.look-dream #film .grain, body.look-dream #film .scr { display: none; }
+body.look-dream #film::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, rgba(255,214,240,.30), rgba(255,214,240,0) 60%); mix-blend-mode: screen; animation: breathe 7s ease-in-out infinite; }
+@keyframes breathe { 0%,100% { opacity: .55 } 50% { opacity: 1 } }

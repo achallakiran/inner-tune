@@ -1,0 +1,12 @@
+X:1
+T:Brahms' Lullaby
+C:Johannes Brahms, Wiegenlied, Op. 49 No. 4, 1868
+M:3/4
+L:1/16
+Q:1/4=80
+K:C clef=treble
+"C"e2e2 | "C"g6 e2 e4 | "C"g4 z4 e2g2 | "C"c'4 "G7"b6 a2 |
+"C"a4 g4 d2e2 | "G7"f4 d4 d2e2 | "G7"f4 z4 d2f2 | "G7"b2a2 g4 b4 |
+"C"c'4 z4 c2c2 | "F"c'8 a2f2 | "C"g8 e2c2 | "G7"f4 g4 a4 |
+"C"g8 c2c2 | "F"c'8 a2f2 | "C"g8 e2c2 | "G7"f4 e4 d4 |
+"C"Hc12 |]

@@ -109,6 +109,90 @@ export const LEVELS = [
     palette: 'forest', weather: ['fog'], bars: null, hard: [0.05, 0.25], carColor: '#6fae5a',
     load: () => import('../stages/greensleeves/chart.js'),
   },
+  {
+    id: 'lullaby', title: "Brahms' Lullaby", piece: "Wiegenlied, Op. 49 No. 4", composer: "Brahms",
+    blurb: "A dreamy drift through pastel clouds and fireflies. The gentlest ride.",
+    palette: 'dream', weather: ["stars", "clouds", "fireflies"], bars: null, hard: [0, 0.06], carColor: '#ffb6d9', look: 'dream',
+    load: () => import('../stages/lullaby/chart.js'),
+  },
+  {
+    id: 'furelise', title: "Fur Elise", piece: "Bagatelle No. 25", composer: "Beethoven",
+    blurb: "A quiet rainy night drive.",
+    palette: 'night', weather: ["rain"], bars: null, hard: [0.08, 0.3], carColor: '#d9b3ff',
+    load: () => import('../stages/furelise/chart.js'),
+  },
+  {
+    id: 'beethoven5', title: "Beethoven's 5th", piece: "Symphony No. 5, opening", composer: "Beethoven",
+    blurb: "Da-da-da-DUM. A storm that does not let up.",
+    palette: 'night', weather: ["rain", "lightning"], bars: null, hard: [0.3, 0.8], carColor: '#c8312c',
+    load: () => import('../stages/beethoven5/chart.js'),
+  },
+  {
+    id: 'swanlake', title: "Swan Lake", piece: "Swan Lake, theme", composer: "Tchaikovsky",
+    blurb: "A snowy moonlit lake road, slow and graceful.",
+    palette: 'night', weather: ["snow", "stars"], bars: null, hard: [0.05, 0.25], carColor: '#f4f4ff',
+    load: () => import('../stages/swanlake/chart.js'),
+  },
+  {
+    id: 'toreador', title: "Toreador Song", piece: "Carmen, Toreador Song", composer: "Bizet",
+    blurb: "A proud, dusty ride into the arena.",
+    palette: 'desert', weather: ["wind"], bars: null, hard: [0.15, 0.5], carColor: '#d8312c',
+    load: () => import('../stages/toreador/chart.js'),
+  },
+  {
+    id: 'valkyries', title: "Ride of the Valkyries", piece: "Die Walkure, Act III", composer: "Wagner",
+    blurb: "Thunder, rain and a charging tempo.",
+    palette: 'night', weather: ["rain", "lightning", "wind"], bars: null, hard: [0.3, 0.8], carColor: '#7a4cf0',
+    load: () => import('../stages/valkyries/chart.js'),
+  },
+  {
+    id: 'radetzky', title: "Radetzky March", piece: "Radetzky March, Op. 228", composer: "Strauss I",
+    blurb: "A brisk parade drive with a breeze.",
+    palette: 'forest', weather: ["wind"], bars: null, hard: [0.1, 0.4], carColor: '#ffd34d',
+    load: () => import('../stages/radetzky/chart.js'),
+  },
+  {
+    id: 'morningmood', title: "Morning Mood", piece: "Peer Gynt, Morning Mood", composer: "Grieg",
+    blurb: "A misty sunrise. Easy and calm.",
+    palette: 'forest', weather: ["fog", "clouds"], bars: null, hard: [0, 0.2], carColor: '#ffb020',
+    load: () => import('../stages/morningmood/chart.js'),
+  },
+  {
+    id: 'donnaemobile', title: "La donna e mobile", piece: "Rigoletto", composer: "Verdi",
+    blurb: "A cheerful, swaggering drive under falling petals.",
+    palette: 'forest', weather: ["petals"], bars: null, hard: [0.1, 0.4], carColor: '#e8722a',
+    load: () => import('../stages/donnaemobile/chart.js'),
+  },
+  {
+    id: 'spring', title: "Spring", piece: "The Four Seasons, Spring", composer: "Vivaldi",
+    blurb: "Bright, bouncy and blossoming.",
+    palette: 'forest', weather: ["petals", "clouds"], bars: null, hard: [0.05, 0.25], carColor: '#6fae5a',
+    load: () => import('../stages/spring/chart.js'),
+  },
+  {
+    id: 'weddingmarch', title: "Wedding March", piece: "A Midsummer Night's Dream", composer: "Mendelssohn",
+    blurb: "A white winter wedding procession.",
+    palette: 'snow', weather: ["petals"], bars: null, hard: [0.05, 0.3], carColor: '#ffffff',
+    load: () => import('../stages/weddingmarch/chart.js'),
+  },
+  {
+    id: 'canon', title: "Canon in D", piece: "Canon in D", composer: "Pachelbel",
+    blurb: "A warm, golden evening drive.",
+    palette: 'desert', weather: ["clouds"], bars: null, hard: [0.05, 0.3], carColor: '#e8c64a',
+    load: () => import('../stages/canon/chart.js'),
+  },
+  {
+    id: 'sugarplum', title: "Sugar Plum Fairy", piece: "The Nutcracker", composer: "Tchaikovsky",
+    blurb: "Twinkling, tinkling pastel dreamland.",
+    palette: 'dream', weather: ["stars", "petals"], bars: null, hard: [0.05, 0.25], carColor: '#ff9fd0', look: 'dream',
+    load: () => import('../stages/sugarplum/chart.js'),
+  },
+  {
+    id: 'habanera', title: "Habanera", piece: "Carmen", composer: "Bizet",
+    blurb: "A slinky, sultry drive among the fireflies.",
+    palette: 'night', weather: ["fireflies"], bars: null, hard: [0.15, 0.45], carColor: '#d8312c',
+    load: () => import('../stages/habanera/chart.js'),
+  },
   // 'imagine' (a chord-only arrangement) is parked: it needs a music layer that turns chords into melody and rhythm.
 ];
 export const levelById = id => LEVELS.find(l => l.id === id) ?? LEVELS[0];

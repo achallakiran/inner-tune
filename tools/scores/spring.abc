@@ -1,0 +1,10 @@
+X:1
+T:Spring (La primavera)
+C:Antonio Vivaldi, Spring, Violin Concerto in E major, RV 269, from The Four Seasons, 1725
+M:4/4
+L:1/16
+Q:1/4=112
+K:C clef=treble
+"C"c2 | "C"e2e2 e2d1c1 g6 g1f1 | "C"e2e2 e2d1c1 g6 g1f1 | "C"e2f1g1 f2e2 "G7"d2B2 G2"C"c2 |
+"C"g2f1e1 f2g2 a2 g4 c2 | "C"g2f1e1 f2g2 a2 g4 c2 | "C"a2 g4 f2 e2d1c1 "G7"d4 | "C"c4 z2 c2 g2f1e1 f2g2 |
+"C"a2 g4 c2 g2f1e1 f2g2 | "C"a2 g4 c2 a2 g4 "G7"f2 | "C"e2d1c1 "G7"d4 "C"Hc8 |]
