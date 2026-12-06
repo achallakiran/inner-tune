@@ -58,3 +58,9 @@ Quick: Q2, Q3, Q4, then Q5. Engine: E0, E1, E2. Do one of each per session.
 - Space echo: Sound row in the pause menu (feedback delay plus long reverb), saved on the device.
 - Pause menu has a Stage row (Road or Space) and scrolls on short screens.
 - Playing every row gives the same score in stage and lane mode (checked by `tools/browser/playthrough.py`).
+
+## Session 4 result: clown stage
+- `?game=stage&skin=clown` (or the Clown chip in the Stage row): white stage, big clown on a unicycle, rolls between lanes, juggles a two-ball cascade (`src/modes/clown/`).
+- Correct press = catch and throw; wrong press = miss, ball bounces away, clown looks oops. No hazards.
+- Numbered key badges 1/2 show the next two balls; Hints chip turns them off.
+- Draw calls ~22-26. Tests: juggle, lane, physics, golden, all-levels pass. Real-phone FPS still unmeasured.

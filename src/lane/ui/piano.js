@@ -2,7 +2,7 @@
 // One finger at a time: a second touch while one is down is ignored (no chords). The key under the clear lane glows green.
 export function createPiano(root, onPress) {
   const down = new Set();
-  let lanes = 0, clear = -1, flashes = [];
+  let lanes = 0, clear = -1, flashes = [], preview = [];
 
   root.addEventListener('pointerdown', e => {
     const key = e.target.closest('[data-lane]');
@@ -18,6 +18,10 @@ export function createPiano(root, onPress) {
     root.querySelectorAll('.wkey').forEach(el => {
       const l = +el.dataset.lane, f = flashes.find(x => x.lane === l);
       el.dataset.state = f ? f.kind : l === clear ? 'clear' : '';
+      let b = el.querySelector('.badge'); const pv = preview.map((p, i) => ({ ...p, i })).filter(p => p.lane === l);
+      if (!pv.length) { b?.remove(); return; }
+      if (!b) { b = document.createElement('span'); b.className = 'badge'; el.appendChild(b); }
+      b.innerHTML = pv.map(p => `<i style="background:${p.color}">${p.i + 1}</i>`).join('');
     });
   }
 
@@ -34,6 +38,8 @@ export function createPiano(root, onPress) {
     },
     /** The key to press now (the clear lane of the next row). */
     setClear(lane) { clear = lane; paint(); },
+    /** Numbered badges on the keys of the next balls: [{ lane, color }, ...] in order (clown stage). */
+    setPreview(list) { preview = list ?? []; paint(); },
     /** Show how a press went: 'clear' | 'soft' | 'hard'. */
     flash(lane, kind) {
       const f = { lane, kind }; flashes.push(f); paint();

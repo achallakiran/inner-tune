@@ -35,7 +35,7 @@ export const createRowsMode = ({ id, label, makeWorld }) => ({
       piano.layout(W, KH, LW, n);
       document.querySelector('#hud .bar').style.top = (H - KH - 3) + 'px';
       world.teleport(run.state.index, run.state.carLane ?? Math.floor(n / 2));
-      piano.setClear(run.next()?.clear ?? -1);
+      piano.setClear(run.next()?.clear ?? -1); piano.setPreview(world.preview?.(run.state.index));
       return { w: W, h: H - KH };
     }
     const piano = createPiano(els.piano, lane => {
@@ -49,7 +49,7 @@ export const createRowsMode = ({ id, label, makeWorld }) => ({
       } else playNote(step.m - 1, .09, .5);             // a dull, off-key knock: the song stumbles
       world.drive({ index: run.state.index, lane: res.pressedLane, clearLane: res.row.clear, kind: res.kind, outcome: res.outcome });
       piano.flash(res.pressedLane, res.outcome);
-      piano.setClear(run.next()?.clear ?? -1);
+      piano.setClear(run.next()?.clear ?? -1); piano.setPreview(world.preview?.(run.state.index));
       if (res.done) onFinish?.(inst.result());
     });
 
