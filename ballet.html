@@ -20,7 +20,7 @@ button.bad.on{background:#d94a4a;border-color:#ffb3b3}
 <div id="ui"><div class="row" id="moves"></div><div class="row"><button id="right" class="on">Right key</button><button id="wrong" class="bad">Wrong key</button><button id="cam">Stage view</button><button id="auto" class="on">Auto</button></div></div>
 <script type="module">
 import * as THREE from 'three';
-import { buildDancer, applyPose, poseAt, stumbledPose, MOVES, PALETTES, REST, V } from './src/modes/ballet/dancer.js';
+import { buildDancer, applyPose, poseAt, stumbledPose, MOVES, PALETTES, REST, V, STUMBLE_DUR } from './src/modes/ballet/dancer.js';
 const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#1a1226'); scene.fog = new THREE.Fog('#1a1226', 40, 90);
@@ -69,12 +69,12 @@ function fit() { const W = innerWidth, H = innerHeight, k = 2 * Math.tan(32 * Ma
 addEventListener('resize', fit); fit(); refresh();
 
 function frame(now) {
-  const t = now / 1000, m = MOVES[mi], gap = .8; let lt = t - t0;
+  const t = now / 1000, m = MOVES[mi], dur = wrong ? STUMBLE_DUR : m.dur, gap = wrong ? .5 : .8; let lt = t - t0;
   if (q.has('t')) lt = +q.get('t');
-  else if (lt > m.dur + gap) { if (auto) { mi = (mi + (wrong ? 0 : 1)) % MOVES.length; if (!wrong || Math.random() < .5) wrong = auto && Math.random() < .35; } t0 = t; lt = 0; refresh(); }
+  else if (lt > dur + gap) { if (auto) { mi = (mi + (wrong ? 0 : 1)) % MOVES.length; if (!wrong || Math.random() < .5) wrong = auto && Math.random() < .35; } t0 = t; lt = 0; refresh(); }
   const p = wrong ? stumbledPose(m, lt) : poseAt(m, lt), idle = Math.sin(t * 2.4) * .18;
   p.oy += idle; applyPose(prima, p); prima.root.position.set(p.ox * V, 0, p.oz * V + .05); prima.pivot.position.y = p.oy * V;
-  const angry = wrong && lt / m.dur > .26 && lt / m.dur < .97; prima.faceHappy.visible = !angry; prima.faceAngry.visible = angry;
+  const angry = wrong && lt / dur > .2 && lt / dur < .97; prima.faceHappy.visible = !angry; prima.faceAngry.visible = angry;
   npcs.forEach(n => { n[0].root.visible = stage; if (stage) orbit(t, n); });
   const d = cam.userData.dist, ay = yaw * (stage ? .5 : 1) + Math.sin(t * .3) * .06;
   cam.position.set(Math.sin(ay) * d, stage ? 3.2 : 2.0, Math.cos(ay) * d); cam.lookAt(0, stage ? 1.5 : 1.15, 0);

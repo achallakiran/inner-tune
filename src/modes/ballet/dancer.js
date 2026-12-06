@@ -164,10 +164,12 @@ export function poseAt(move, time) {
   return out;
 }
 
+export const STUMBLE_DUR = 0.9;   // seconds: a stumble is quick, so it never outlasts the next key
+
 /** The same step danced after a wrong key: it starts like the move, loses its balance, wobbles, drops off pointe and ends cross. */
 export function stumbledPose(move, time) {
-  const u = Math.min(1, time / move.dur), p = poseAt(move, Math.min(time, move.dur) * .85), tip = smooth(Math.min(1, Math.max(0, (u - .22) / .3)));
-  const wob = Math.sin(u * 30) * Math.exp(-Math.max(0, u - .45) * 3.2) * tip, rec = smooth(Math.min(1, Math.max(0, (u - .78) / .22)));
+  const u = Math.min(1, time / STUMBLE_DUR), p = poseAt(move, u * move.dur * .42), tip = smooth(Math.min(1, Math.max(0, (u - .12) / .3)));
+  const wob = Math.sin(u * 17) * Math.exp(-Math.max(0, u - .35) * 3) * tip, rec = smooth(Math.min(1, Math.max(0, (u - .72) / .28)));
   const k = tip * (1 - rec);
   p.pl += (.34 * wob + .22 * k); p.tz += -.3 * wob; p.tx += .25 * k; p.hz += .22 * wob;
   p.Rsz = p.Rsz * (1 - k) + (1.6 + wob * .9) * k; p.Lsz = p.Lsz * (1 - k) + (1.3 - wob * .9) * k; p.Rsx = p.Rsx * (1 - k) + wob * .7 * k; p.Lsx = p.Lsx * (1 - k) + -wob * .7 * k;
