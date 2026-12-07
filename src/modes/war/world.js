@@ -230,8 +230,8 @@ function fireAt(getPos, onHit, delay = .12) { shells.push({ delay, t: 0, T: .6, 
   { const dP = S.P - (S.prevP ?? S.P); S.prevP = S.P; for (let i = decals.length - 1; i >= 0; i--) { const d = decals[i]; d.t += dt; d.m.position.z += ROW * dP; const u = d.t / d.T; if (u >= 1) { d.m.visible = false; decalPool.push(d.m); decals.splice(i, 1); } else d.m.material.opacity = .6 * (1 - u * u); } for (const f of fx) f.m.position.z += ROW * dP; }
   flash *= Math.exp(-7 * dt); flashL.intensity = flash; shake = Math.max(0, shake - dt * 1.6);
   // lock-on markers on the next steps: the enemy on a flank, or the clear lane
-  locks.forEach((s, k) => { const stp = steps[S.index + k]; s.visible = !!stp && k < S.look; if (!s.visible) return; const r = S.index + k;
-    if (stp.kind === 'fire') { const e = enemyOf(r); s.visible = !!e && e.alive; if (s.visible) s.position.set(e.x, e.heli ? 6.5 : 2.5, rowZ(r)); } else s.position.set(laneX(stp.clear), 1.4, rowZ(r)); s.scale.setScalar(k ? 3 : 4); s.material.opacity = k ? .6 : 1; });
+  locks.forEach((s, k) => { const stp = steps[S.index + k]; s.visible = !!stp && k < S.look && stp.kind === 'fire'; if (!s.visible) return; const r = S.index + k;
+    { const e = enemyOf(r); s.visible = !!e && e.alive; if (s.visible) s.position.set(e.x, e.heli ? 6.5 : 2.5, rowZ(r)); } s.scale.setScalar(k ? 3 : 4); s.material.opacity = k ? .6 : 1; });
   beams.forEach((b, i) => { b.rotation.z = Math.sin(t * .35 + i * 2) * .5 + (i ? -.4 : .4); b.rotation.x = Math.cos(t * .27 + i) * .25; });
   const asp = cam.aspect, sh = shake * .5, cy = S.camYaw; cam.position.set(S.x * .45 + Math.sin(cy) * 22 + (R() - .5) * sh, asp < 1 ? 15 : 11, (asp < 1 ? 20 : 17) * Math.cos(cy) + (R() - .5) * sh); cam.lookAt(S.x * .3, 2.5, -14);
     },

@@ -170,7 +170,7 @@ const api = {
     S.vP += ((S.index - S.P) * 60 - S.vP * 2 * Math.sqrt(60)) * dt; S.P += S.vP * dt;
     S.vx += ((laneX(S.lane) - S.x) * 70 - S.vx * 2 * Math.sqrt(70)) * dt; S.x += S.vx * dt; stream();
     // your bike: leans into lane changes, bobs on the wet road
-    S.roll = Math.max(0, S.roll - dt / .85); const rp = 1 - S.roll, ra = S.roll > 0 ? 6.2832 * (1 - (1 - rp) * (1 - rp)) : 0; player.position.set(S.x, Math.sin(t * 24) * .012 * (1 + S.dmg * 3) + (S.roll > 0 ? Math.sin(rp * Math.PI) * 1.6 : 0), 0); player.rotation.z = -S.vx * .028 + ra; player.rotation.x = clamp(S.vP * .004, -.05, .05); player.rotation.y = -S.vx * .012;
+    S.roll = Math.max(0, S.roll - dt / .85); const rp = 1 - S.roll, ra = S.roll > 0 ? 6.2832 * (1 - (1 - rp) * (1 - rp)) : 0; player.position.set(S.x, Math.sin(t * 24) * .012 * (1 + S.dmg * 3) + (S.roll > 0 ? Math.sin(rp * Math.PI) * 1.6 : 0), 0); player.rotation.z = -S.vx * .028 + ra; { const cy = 2.3, zz = player.rotation.z; player.position.x += Math.sin(zz) * cy; player.position.y += cy - Math.cos(zz) * cy; } player.rotation.x = clamp(S.vP * .004, -.05, .05); player.rotation.y = -S.vx * .012;
     S.dmg = Math.max(0, S.dmg - dt * .35); const moving = Math.abs(S.vP) > .6 || Math.abs(S.vx) > .4;
     if (moving && R() < dt * 90) emit({ x: S.x + (R() - .5) * .5, y: .1, z: 1.8, vx: (R() - .5) * 2, vy: 1.5 + R() * 2, vz: 1 + R() * 3, g: 6, T: .5, s0: .16, s1: .08, c0: WATER, c1: WATER, shrink: false });
     // the city scrolls one row per press; tiles wrap
@@ -191,7 +191,7 @@ const api = {
     rainG.attributes.position.needsUpdate = true;
     shake = Math.max(0, shake - dt * 1.6);
     // lock-on brackets on the clear lane of the next steps
-    locks.forEach((s, k) => { const stp = steps[S.index + k]; s.visible = !!stp && k < S.look; if (!s.visible) return; s.position.set(laneX(stp.clear), 1.3, rowZ(S.index + k)); s.scale.setScalar(k ? 3 : 4); s.material.opacity = k ? .6 : 1; });
+    locks.forEach((s, k) => { const stp = steps[S.index + k]; s.visible = false; return; s.position.set(laneX(stp.clear), 1.3, rowZ(S.index + k)); s.scale.setScalar(k ? 3 : 4); s.material.opacity = k ? .6 : 1; });
     const asp = cam.aspect, sh = shake * .5; cam.position.set(S.x * .5 + (R() - .5) * sh, (asp < 1 ? 8.6 : 6.8), (asp < 1 ? 14 : 17) + (R() - .5) * sh); cam.lookAt(S.x * .3, 1.6, -22);
   },
   render() { renderer.render(scene, cam); },
