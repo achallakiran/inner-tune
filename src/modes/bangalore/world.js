@@ -132,7 +132,7 @@ for (let i = 0; i < RN; i++) { rx[i] = (R() - .5) * 56; ry[i] = R() * 28; rz[i] 
 const rainG = new THREE.BufferGeometry(); rainG.setAttribute('position', new THREE.BufferAttribute(rainPos, 3)); const rain = new THREE.LineSegments(rainG, new THREE.LineBasicMaterial({ color: '#e8f0f8', transparent: true, opacity: .32 })); rain.frustumCulled = false; scene.add(rain);
 
 let steps = []; const listeners = [], contact = ev => listeners.forEach(fn => fn(ev)), later = [];
-const S = { index: 0, P: 0, vP: 0, lane: 1, x: 0, vx: 0, look: 3, dmg: 0, fit: { W: 390, H: 844, KH: 200 } };
+const S = { roll: 0, index: 0, P: 0, vP: 0, lane: 1, x: 0, vx: 0, look: 3, dmg: 0, fit: { W: 390, H: 844, KH: 200 } };
 const laneX = l => (l - 1) * LW, objs = new Map();
 const lockTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.strokeStyle = '#ffd23f'; g.lineWidth = 4; for (const [x, y, dx, dy] of [[6, 6, 1, 1], [58, 6, -1, 1], [6, 58, 1, -1], [58, 58, -1, -1]]) { g.beginPath(); g.moveTo(x + dx * 16, y); g.lineTo(x, y); g.lineTo(x, y + dy * 16); g.stroke(); } return new THREE.CanvasTexture(c); })();
 const locks = Array.from({ length: 3 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: lockTex, depthTest: false, transparent: true })); s.renderOrder = 10; s.visible = false; scene.add(s); return s; });
@@ -156,7 +156,7 @@ const api = {
   drive({ index, lane, clearLane, kind = null, outcome = 'clear' }) {
     const r = index - 1, st = steps[r]; if (!st) return; S.index = index; const ok = outcome === 'clear', hard = outcome === 'hard'; S.lane = clamp(lane, 0, 2);
     if (!ok) { const o = objs.get(r)?.find(o => o.lane === lane);
-      if (hard) { if (o) o.kick = { vx: (R() - .5) * 14, vy: 5, t: 0, rz: (R() - .5) * 5 }; later.push({ t: .2, fn: () => { bump(laneX(lane), -1, 1); S.dmg = 1; } }); later.push({ t: .42, fn: () => { S.lane = clamp(clearLane ?? st.clear, 0, 2); } }); }
+      if (hard) { S.roll = 1; later.push({ t: .15, fn: () => { bump(laneX(lane), -1, .8); S.dmg = 1; } }); later.push({ t: .42, fn: () => { S.lane = clamp(clearLane ?? st.clear, 0, 2); } }); }
       else later.push({ t: .2, fn: () => { splash(laneX(lane), -.5, 1.1); S.dmg = .5; } }); contact({ kind, hard, strength: hard ? 1.2 : .5 }); }
     stream();
   },
@@ -170,7 +170,7 @@ const api = {
     S.vP += ((S.index - S.P) * 60 - S.vP * 2 * Math.sqrt(60)) * dt; S.P += S.vP * dt;
     S.vx += ((laneX(S.lane) - S.x) * 70 - S.vx * 2 * Math.sqrt(70)) * dt; S.x += S.vx * dt; stream();
     // your bike: leans into lane changes, bobs on the wet road
-    player.position.set(S.x, Math.sin(t * 24) * .012 * (1 + S.dmg * 3), 0); player.rotation.z = -S.vx * .028; player.rotation.x = clamp(S.vP * .004, -.05, .05); player.rotation.y = -S.vx * .012;
+    S.roll = Math.max(0, S.roll - dt / .85); const rp = 1 - S.roll, ra = S.roll > 0 ? 6.2832 * (1 - (1 - rp) * (1 - rp)) : 0; player.position.set(S.x, Math.sin(t * 24) * .012 * (1 + S.dmg * 3) + (S.roll > 0 ? Math.sin(rp * Math.PI) * 1.6 : 0), 0); player.rotation.z = -S.vx * .028 + ra; player.rotation.x = clamp(S.vP * .004, -.05, .05); player.rotation.y = -S.vx * .012;
     S.dmg = Math.max(0, S.dmg - dt * .35); const moving = Math.abs(S.vP) > .6 || Math.abs(S.vx) > .4;
     if (moving && R() < dt * 90) emit({ x: S.x + (R() - .5) * .5, y: .1, z: 1.8, vx: (R() - .5) * 2, vy: 1.5 + R() * 2, vz: 1 + R() * 3, g: 6, T: .5, s0: .16, s1: .08, c0: WATER, c1: WATER, shrink: false });
     // the city scrolls one row per press; tiles wrap

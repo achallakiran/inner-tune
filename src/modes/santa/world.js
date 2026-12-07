@@ -9,7 +9,7 @@ import { Vox } from '../../lib/vox.js';
 
 registerSkin({ id: 'santa', label: 'Santa', weather: [] });
 
-const LW = 5, HW = 7.5, ROW = 15, SEG = 120;
+const LW = 5, HW = 7.5, ROW = 22, SEG = 120;
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), damp = (k, dt) => 1 - Math.exp(-k * dt), C = s => new THREE.Color(s);
 
@@ -21,7 +21,7 @@ scene.add(new THREE.HemisphereLight('#c4d2ff', '#6a78b0', 2.4)); const sun = new
 const flashL = new THREE.PointLight('#ffd070', 0, 110, 1.4); scene.add(flashL);
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const R = rng(seed * 17 + 11), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), damp = (k, dt) => 1 - Math.exp(-k * dt), C = s => new THREE.Color(s);
-const LW = 5, HW = 7.5, ROW = 15, SEG = 120;
+const LW = 5, HW = 7.5, ROW = 22, SEG = 120;
 
 // sky: a deep blue Christmas night with stars, a big moon, aurora ribbons and far snowy mountains
 { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
@@ -82,9 +82,9 @@ function blob(v, cx, cy, cz, rx, ry, rz, shade = 0) { for (let x = -rx; x <= rx;
 function cloud(x, z, y) { const ox = Math.round(x / CC), oz = Math.round(z / CC), oy = Math.round(y / CC), n = 3 + Math.floor(R() * 2); for (let i = 0; i < n; i++) blob(cloudV, ox + Math.round((i - n / 2) * 4 + (R() - .5) * 3), oy + Math.round(R() * 2), oz + Math.round((R() - .5) * 4), 4 + Math.floor(R() * 3), 2 + Math.floor(R() * 2), 3 + Math.floor(R() * 2)); }
 for (let i = 0; i < 14; i++) cloud((R() < .5 ? -1 : 1) * (9 + R() * 45), -R() * SEG, 5 + R() * 6);
 const cloudG = cloudV.geometry(); cloudG.scale(CC, CC, CC);
-const cloudMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .3, depthWrite: false, emissive: '#7f90c0', emissiveIntensity: .5 });
+const cloudMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .16, depthWrite: false, emissive: '#7f90c0', emissiveIntensity: .5 });
 cloudMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.a *= smoothstep(34.0, 80.0, length(vViewPosition));'); };
-const puffMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .97, depthWrite: false, emissive: '#8090c8', emissiveIntensity: .55 });
+const puffMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .7, depthWrite: false, emissive: '#8090c8', emissiveIntensity: .55 });
 const cloudTiles = [0, 1, 2].map(() => { const m = new THREE.Mesh(cloudG, cloudMat); m.renderOrder = 2; scene.add(m); return m; });
 
 // voxel builders: the sleigh with Santa and four reindeer, the target houses (dark and lit), and the things in the way
@@ -156,7 +156,7 @@ function poof(pos, size = 1, mode = 'puff') {
 function snowPuff(pos) { for (let i = 0; i < 16; i++) { const a = R() * 6.283, sp = 2 + R() * 4; emit({ x: pos.x, y: pos.y + .3, z: pos.z, vx: Math.cos(a) * sp, vy: 2 + R() * 3, vz: Math.sin(a) * sp, drag: 1.6, g: 8, T: .8 + R() * .4, s0: .5, s1: .8, c0: PUFF0, c1: PUFF1 }); } }
 
   let steps = []; const listeners = [], contact = ev => listeners.forEach(fn => fn(ev)), later = [];
-  const S = { index: 0, P: 0, vP: 0, lane: 1, x: 0, vx: 0, yaw: 0, yawT: 0, pitch: .15, look: 3, sinceShot: 9, dmg: 0, hold: 0, camYaw: 0, fit: { W: 390, H: 844, KH: 200 } };
+  const S = { index: 0, P: 0, vP: 0, lane: 1, x: 0, vx: 0, yaw: 0, yawT: 0, pitch: .15, look: 3, sinceShot: 9, dmg: 0, spin: 0, hold: 0, camYaw: 0, fit: { W: 390, H: 844, KH: 200 } };
 const laneX = l => (l - 1) * LW, objs = new Map(), shells = [], missiles = [];
 const missileM = (() => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.DodecahedronGeometry(.55, 0), new THREE.MeshLambertMaterial({ color: '#23232b', flatShading: true })); g.add(b); const e = new THREE.Mesh(new THREE.SphereGeometry(.2, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff6a2a' })); e.position.set(.25, .3, .2); g.add(e); return g; })();
 const lockTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.strokeStyle = '#ffd23f'; g.lineWidth = 4; for (const [x, y, dx, dy] of [[6, 6, 1, 1], [58, 6, -1, 1], [6, 58, 1, -1], [58, 58, -1, -1]]) { g.beginPath(); g.moveTo(x + dx * 16, y); g.lineTo(x, y); g.lineTo(x, y + dy * 16); g.stroke(); } return new THREE.CanvasTexture(c); })();
@@ -193,7 +193,7 @@ function fireAt(getPos, onHit, delay = .12) { shells.push({ delay, t: 0, T: .6, 
       if (!fireKey) S.lane = whiteLane(lane); else { S.yawT = side === 'L' ? 1.2 : -1.2; S.pitch = .6; }
       if (st.kind === 'move') {
         if (!ok) {
-          if (!fireKey) { const o = objs.get(r)?.find(o => o.lane === whiteLane(lane)); if (o) o.kick = { vx: (R() - .5) * 18, vy: 9, t: 0, rz: (R() - .5) * 6 }; later.push({ t: .22, fn: () => { poof(new THREE.Vector3(laneX(whiteLane(lane)), ALT, -1), hard ? 1.3 : .9, hard ? 'zap' : 'puff'); S.dmg = 1; } }); }
+          if (!fireKey) { const o = objs.get(r)?.find(o => o.lane === whiteLane(lane)); if (o) o.diss = { t: 0 }; S.spin = 1; later.push({ t: .12, fn: () => { poof(new THREE.Vector3(laneX(whiteLane(lane)), ALT, -1), hard ? 1.1 : .8, hard && o?.mesh.userData.kind === 'barrier' ? 'zap' : 'puff'); S.dmg = .5; } }); }
           else { S.dmg = .6; shake = Math.max(shake, .4); }
         }
         if (fireKey) fireAt(() => new THREE.Vector3((side === 'L' ? -1 : 1) * 14, .5, rowZ(r) - 8), p => snowPuff(p));
@@ -202,7 +202,6 @@ function fireAt(getPos, onHit, delay = .12) { shells.push({ delay, t: 0, T: .6, 
         if (ok && en) fireAt(() => en.chim(), p => { en.alive = false; en.mesh.geometry = houseLit; sparkle(p, 1); });
         else {
           if (fireKey) fireAt(() => new THREE.Vector3((side === 'L' ? -1 : 1) * 14, .5, rowZ(r) - 8), p => snowPuff(p));
-          if (en) { en.angry = true; const mm = missileM.clone(); scene.add(mm); missiles.push({ mesh: mm, en, t: -.35, T: .95, p0: null, big: hard }); }
         }
       }
       if (!ok) contact({ kind, hard, strength: hard ? 1.2 : .5 });
@@ -221,7 +220,7 @@ function fireAt(getPos, onHit, delay = .12) { shells.push({ delay, t: 0, T: .6, 
       stream();
   // the sleigh: bobs, banks into turns, leans toward the chimney it drops a gift into; the reindeer gallop
   S.yaw += (S.yawT - S.yaw) * damp(10, dt);
-  sleigh.position.set(S.x, ALT + Math.sin(t * 2.1) * .22, 0); sleigh.rotation.z = S.yaw * .13 - S.vx * .012; sleigh.rotation.x = clamp(S.vP * .004, -.06, .06) + Math.sin(t * 2.1) * .015;
+  sleigh.position.set(S.x, ALT + Math.sin(t * 2.1) * .22, 0); S.spin = Math.max(0, S.spin - dt / .9); { const p = 1 - S.spin; sleigh.rotation.y = S.spin > 0 ? 6.2832 * (1 - (1 - p) * (1 - p)) : 0; } sleigh.rotation.z = S.yaw * .13 - S.vx * .012; sleigh.rotation.x = clamp(S.vP * .004, -.06, .06) + Math.sin(t * 2.1) * .015;
   for (const d of sleigh.deer) { const a = Math.sin(t * 8 + d.ph) * .7; d.legF.rotation.x = a; d.legB.rotation.x = -a; d.position.y = Math.abs(Math.sin(t * 8 + d.ph)) * .12; if (d.glow) d.glow.scale.setScalar(1 + Math.sin(t * 6) * .25); }
   shadow.visible = false;
   if (R() < dt * 45) emit({ x: S.x + (R() - .5) * 1.4, y: ALT + .6 + R() * .8, z: 3.5, vx: (R() - .5), vy: -.4, vz: 2 + R() * 2, drag: .6, T: .9 + R() * .6, s0: .3, s1: .05, c0: R() < .5 ? GOLD : SNOW, c1: GOLD });
@@ -240,7 +239,7 @@ function fireAt(getPos, onHit, delay = .12) { shells.push({ delay, t: 0, T: .6, 
     if (o.enemy) { m.visible = dz < 12; m.position.set(o.x, 0, dz); const c = o.chim();
       if (o.angry) { if (R() < dt * 22) emit({ x: c.x, y: c.y, z: c.z, vx: (R() - .5), vy: 3 + R() * 2, vz: (R() - .5), drag: .4, T: 1.4, s0: .6, s1: 1.8, c0: SOOT0, c1: SOOT1 }); }
       else if (R() < dt * (o.alive ? 3 : 5)) emit({ x: c.x, y: c.y, z: c.z, vx: -o.side * .3 + (R() - .5) * .4, vy: 1.8 + R(), vz: (R() - .5) * .4, drag: .3, T: 2.4, s0: .5, s1: 1.6, c0: PUFF0, c1: PUFF1 }); }
-    else { m.visible = dz < 4; if (o.kick) { o.kick.t += dt; o.kick.vy -= 30 * dt; o.x += o.kick.vx * dt; m.position.set(o.x, Math.max(.5, (m.position.y || ALT) + o.kick.vy * dt), dz); m.rotation.z += o.kick.rz * dt; } else m.position.set(o.x, ALT + Math.sin(t * 1.2 + o.ph) * .3, dz);
+    else { m.visible = dz < 4 && !(o.diss && o.diss.t > .6); m.position.set(o.x, ALT + Math.sin(t * 1.2 + o.ph) * .3, dz); if (o.diss) { o.diss.t += dt; if (!o.mat) { o.mat = puffMat.clone(); m.material = o.mat; } const u = Math.min(1, o.diss.t / .6); o.mat.opacity = .7 * (1 - u); m.scale.setScalar(1 + u * .6); if (R() < dt * 40) emit({ x: o.x + (R() - .5) * 3, y: ALT + R() * 2, z: dz + (R() - .5) * 2, vx: (R() - .5) * 3, vy: 1 + R() * 2, vz: (R() - .5) * 3, drag: 1.5, T: .7, s0: .6, s1: 1.4, c0: PUFF0, c1: PUFF1 }); }
       if (m.userData.kind === 'barrier' && R() < dt * 2) emit({ x: o.x + (R() - .5) * 4, y: ALT - 1.5, z: dz, T: .12, s0: 1.2, s1: .2, c0: C('#fff7a0'), c1: C('#ffe24a') }); } } }
   // gifts and the lumps of coal thrown back
   for (let i = shells.length - 1; i >= 0; i--) { const s = shells[i]; s.delay -= dt; if (s.delay > 0) continue; if (!s.p0) { s.p0 = muzzle(); for (let k = 0; k < 10; k++) emit({ x: s.p0.x, y: s.p0.y, z: s.p0.z, vx: (R() - .5) * 4, vy: R() * 3, vz: (R() - .5) * 4, drag: 2, T: .5, s0: .3, s1: .05, c0: GOLD, c1: SNOW }); }
@@ -261,7 +260,7 @@ function fireAt(getPos, onHit, delay = .12) { shells.push({ delay, t: 0, T: .6, 
   { const dP = S.P - (S.prevP ?? S.P); S.prevP = S.P; for (let i = decals.length - 1; i >= 0; i--) { const d = decals[i]; d.t += dt; d.m.position.z += ROW * dP; const u = d.t / d.T; if (u >= 1) { d.m.visible = false; decalPool.push(d.m); decals.splice(i, 1); } else d.m.material.opacity = .6 * (1 - u * u); } for (const f of fx) f.m.position.z += ROW * dP; }
   flash *= Math.exp(-7 * dt); flashL.intensity = flash; shake = Math.max(0, shake - dt * 1.6);
   // lock-on markers on the next steps: the enemy on a flank, or the clear lane
-  locks.forEach((s, k) => { const stp = steps[S.index + k]; s.visible = !!stp && k < S.look; if (!s.visible) return; const r = S.index + k;
+  locks.forEach((s, k) => { const stp = steps[S.index + k]; s.visible = !!stp && k < S.look && stp.kind === 'fire'; if (!s.visible) return; const r = S.index + k;
     if (stp.kind === 'fire') { const e = enemyOf(r); s.visible = !!e && e.alive; if (s.visible) s.position.copy(e.chim()).setY(CHL[1] + 1.4); } else s.position.set(laneX(stp.clear), ALT, rowZ(r)); s.scale.setScalar(k ? 3 : 4); s.material.opacity = k ? .6 : 1; });
   beams.forEach((b, i) => { b.rotation.z = Math.sin(t * .35 + i * 2) * .5 + (i ? -.4 : .4); b.rotation.x = Math.cos(t * .27 + i) * .25; });
   const asp = cam.aspect, sh = shake * .5, cy = S.camYaw; cam.position.set(S.x * .45 + Math.sin(cy) * 22 + (R() - .5) * sh, ALT + (asp < 1 ? 10.5 : 6.5), (asp < 1 ? 20 : 17) * Math.cos(cy) + (R() - .5) * sh); cam.lookAt(S.x * .3, ALT - 3, -14);

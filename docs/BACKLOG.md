@@ -127,3 +127,5 @@ Ballet and Clown stages (code and their tests) moved to `_backup/modes` and `_ba
 - `lane.html?game=stage&skin=bangalore&level=moonlight&go=1` (chip "Bangalore" under Stage). Three lanes, white keys only. Traffic (autos, cars, bikes with delivery bags, water tankers, many colours) fills the other lanes; fewer potholes and muddy puddles (hard share forced to 72-85%). Wrong lane: bump into a vehicle (thrown back to the clear lane) or splash through a puddle (small penalty).
 - Brighter overcast daylight; the underpass was removed. Rain streaks, wet road sheen, towers, shopfronts, trees, umbrellas, hoardings, elevated metro with a train,.
 - Next: Italy rain-walk silhouette scene in a Japanese ink-wash look (umbrella man, puddles). TODO: real-phone FPS (about 199k triangles, 87 draw calls headless; trim towers if slow).
+
+- Santa/Bangalore feedback pass: wider cloud rows (ROW 22), clearer clouds, houses no longer throw coal, [] only on chimneys, sleigh spins and clouds dissipate on hit; Bangalore bike barrel-rolls, vehicles stay put.
