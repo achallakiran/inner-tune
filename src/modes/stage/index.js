@@ -11,7 +11,7 @@ export const stageMode = createRowsMode({
     const skin = params.get('skin') ?? level.skin ?? 'space';
     if (skin === 'war') return createWarWorld(canvas, { seed });
     if (skin === 'santa') return createSantaWorld(canvas, { seed });
-    if (skin === 'bangalore') return createBangaloreWorld(canvas, { seed });
+    if (skin === 'bangalore') return createBangaloreWorld(canvas, { seed, character: params.get('char') ?? 'bike' });
     return createStageWorld(canvas, { skinId: skin, color: level.carColor, seed });
   },
 });

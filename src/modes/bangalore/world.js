@@ -14,7 +14,7 @@ const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), damp = (k, dt) => 1 - Math.exp(-k * dt), C = s => new THREE.Color(s);
 const hsh = (a, b, c = 0) => { const h = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return h - Math.floor(h); };
 
-export function createBangaloreWorld(canvas, { seed = 7 } = {}) {
+export function createBangaloreWorld(canvas, { seed = 7, character = 'bike' } = {}) {
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#c3ccd6', 70, 260);
 const cam = new THREE.PerspectiveCamera(52, 1, .5, 700);
@@ -107,7 +107,7 @@ function vehicleGeo(kind, r, l) {
   if (t === 'bike') { const a = Math.floor(h(7) * 5), b = Math.floor(h(8) * 5), d = Math.floor(h(9) * 4), e = hsh(r, l, 10) < .4 ? BAG[Math.floor(h(11) * 3)] : null; return geo(`b${a}${b}${d}${e}`, () => bikeV(BIKEC[a], JACK[b], HELM[d], e)); }
   const a = Math.floor(h(12) * 4); return geo('t' + a, () => tankerV(TANK[a], a === 1 ? '#2b5fa8' : '#e8e8e8'));
 }
-const playerG = (() => { const v = new Vox(); v.box(-1, 0, -9, 1, 5, -5, TYRE).box(-1, 0, 5, 1, 5, 9, TYRE).box(-1, 4, -6, 1, 8, 6, '#d9302a').box(-1, 8, 0, 1, 9, 6, '#1a1a1a').box(-2, 5, -1, 2, 9, 3, '#3a4050').box(-2, 9, 1, 2, 15, 5, '#2b5fa8').box(-2, 9, 4, 2, 15, 5, '#1f4a8a').box(-2, 15, 1, 2, 19, 5, '#f4f4f4').box(-1, 16, 0, 1, 18, 1, '#1a1a22').box(-3, 11, -3, -2, 14, 2, '#2b5fa8').box(2, 11, -3, 3, 14, 2, '#2b5fa8').box(-1, 5, 9, 1, 6, 10, TAIL).box(-1, 6, -9, 1, 7, -8, '#fff3c0'); return vm(v, .24); })();
+const playerG = character === 'car' ? carV('#d9302a') : (() => { const v = new Vox(); v.box(-1, 0, -9, 1, 5, -5, TYRE).box(-1, 0, 5, 1, 5, 9, TYRE).box(-1, 4, -6, 1, 8, 6, '#d9302a').box(-1, 8, 0, 1, 9, 6, '#1a1a1a').box(-2, 5, -1, 2, 9, 3, '#3a4050').box(-2, 9, 1, 2, 15, 5, '#2b5fa8').box(-2, 9, 4, 2, 15, 5, '#1f4a8a').box(-2, 15, 1, 2, 19, 5, '#f4f4f4').box(-1, 16, 0, 1, 18, 1, '#1a1a22').box(-3, 11, -3, -2, 14, 2, '#2b5fa8').box(2, 11, -3, 3, 14, 2, '#2b5fa8').box(-1, 5, 9, 1, 6, 10, TAIL).box(-1, 6, -9, 1, 7, -8, '#fff3c0'); return vm(v, .24); })();
 const player = new THREE.Mesh(playerG, vmat); scene.add(player);
 const potG = new THREE.CircleGeometry(1.5, 22), potRim = new THREE.RingGeometry(1.35, 1.8, 22), mudG = new THREE.CircleGeometry(1.8, 26), rippleG = new THREE.RingGeometry(.85, 1, 24);
 const potM = new THREE.MeshBasicMaterial({ color: '#17171b' }), rimM = new THREE.MeshBasicMaterial({ color: '#5a5a60' }), mudM = new THREE.MeshPhongMaterial({ color: '#7d6a52', shininess: 120, specular: '#ccd8e8', transparent: true, opacity: .92 });
@@ -156,7 +156,7 @@ const api = {
   drive({ index, lane, clearLane, kind = null, outcome = 'clear' }) {
     const r = index - 1, st = steps[r]; if (!st) return; S.index = index; const ok = outcome === 'clear', hard = outcome === 'hard'; S.lane = clamp(lane, 0, 2);
     if (!ok) { const o = objs.get(r)?.find(o => o.lane === lane);
-      if (hard) { S.roll = 1; later.push({ t: .15, fn: () => { bump(laneX(lane), -1, .8); S.dmg = 1; } }); later.push({ t: .42, fn: () => { S.lane = clamp(clearLane ?? st.clear, 0, 2); } }); }
+      if (hard) { S.roll = 1; S.rdir = (clearLane ?? st.clear) >= lane ? -1 : 1; later.push({ t: .15, fn: () => { bump(laneX(lane), -1, .8); S.dmg = 1; } }); later.push({ t: .42, fn: () => { S.lane = clamp(clearLane ?? st.clear, 0, 2); } }); }
       else later.push({ t: .2, fn: () => { splash(laneX(lane), -.5, 1.1); S.dmg = .5; } }); contact({ kind, hard, strength: hard ? 1.2 : .5 }); }
     stream();
   },
@@ -170,7 +170,7 @@ const api = {
     S.vP += ((S.index - S.P) * 60 - S.vP * 2 * Math.sqrt(60)) * dt; S.P += S.vP * dt;
     S.vx += ((laneX(S.lane) - S.x) * 70 - S.vx * 2 * Math.sqrt(70)) * dt; S.x += S.vx * dt; stream();
     // your bike: leans into lane changes, bobs on the wet road
-    S.roll = Math.max(0, S.roll - dt / .85); const rp = 1 - S.roll, ra = S.roll > 0 ? 6.2832 * (1 - (1 - rp) * (1 - rp)) : 0; player.position.set(S.x, Math.sin(t * 24) * .012 * (1 + S.dmg * 3) + (S.roll > 0 ? Math.sin(rp * Math.PI) * 1.6 : 0), 0); player.rotation.z = -S.vx * .028 + ra; { const cy = 2.3, zz = player.rotation.z; player.position.x += Math.sin(zz) * cy; player.position.y += cy - Math.cos(zz) * cy; } player.rotation.x = clamp(S.vP * .004, -.05, .05); player.rotation.y = -S.vx * .012;
+    S.roll = Math.max(0, S.roll - dt / .85); const rp = 1 - S.roll, ra = S.roll > 0 ? (S.rdir || 1) * 6.2832 * (1 - (1 - rp) * (1 - rp)) : 0; player.position.set(S.x, Math.sin(t * 24) * .012 * (1 + S.dmg * 3) + (S.roll > 0 ? Math.sin(rp * Math.PI) * 1.6 : 0), 0); player.rotation.z = -S.vx * .028 + ra; { const cy = character === 'car' ? 1.4 : 2.3, zz = player.rotation.z; player.position.x += Math.sin(zz) * cy; player.position.y += cy - Math.cos(zz) * cy; } player.rotation.x = clamp(S.vP * .004, -.05, .05); player.rotation.y = -S.vx * .012;
     S.dmg = Math.max(0, S.dmg - dt * .35); const moving = Math.abs(S.vP) > .6 || Math.abs(S.vx) > .4;
     if (moving && R() < dt * 90) emit({ x: S.x + (R() - .5) * .5, y: .1, z: 1.8, vx: (R() - .5) * 2, vy: 1.5 + R() * 2, vz: 1 + R() * 3, g: 6, T: .5, s0: .16, s1: .08, c0: WATER, c1: WATER, shrink: false });
     // the city scrolls one row per press; tiles wrap
