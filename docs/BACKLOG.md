@@ -149,3 +149,5 @@ Ballet and Clown stages (code and their tests) moved to `_backup/modes` and `_ba
 - Ads: `src/lib/native.js` (AdMob via Capacitor, copied from Mystic Cubes; no-op on the web). A full-screen ad shows before the end card after every 2nd play (win or loss). Keep `USE_TEST_ADS` true until release and fill the real ad unit IDs.
 - Tutorial script: `src/config/tutorial.js` (finger on the green key, red crosses on the others, hearts spotlight). First New Game runs it automatically.
 - TODO: a way to leave a game mid-song (no pause menu means no exit); Capacitor wrapper for the real ads; real-phone FPS.
+
+- Key menus (`src/lib/keymenu.js`): every menu option sits above its piano key in the key's colour and the key glows the same colour; pressing the key or tapping the label picks it. Title: Tutorial (blue, left), New Game (green, middle), My Tunes (gold, right). My Tunes is a card carousel: Prev (blue) / Play (green) / Next (violet) on the white keys, Genre prev/next (orange) on the two black keys; a locked card shakes instead of playing. End card: Replay (blue) / Next song (green) / Menu (gold). A small X returns from My Tunes.

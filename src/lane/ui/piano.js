@@ -2,7 +2,7 @@
 // One finger at a time: a second touch while one is down is ignored (no chords). The key under the clear lane glows green.
 export function createPiano(root, onPress) {
   const down = new Set();
-  let lanes = 0, clear = -1, flashes = [];
+  let lanes = 0, clear = -1, flashes = [], menu = null;
 
   root.addEventListener('pointerdown', e => {
     const key = e.target.closest('[data-lane]');
@@ -17,6 +17,8 @@ export function createPiano(root, onPress) {
   function paint() {
     root.querySelectorAll('.wkey, .bkey[data-lane]').forEach(el => {
       const l = +el.dataset.lane, f = flashes.find(x => x.lane === l);
+      if (menu) { const c = menu[l]; el.dataset.state = c ? (f ? 'menuhit' : 'menu') : 'off'; if (c) { el.style.setProperty('--kc', c); el.style.setProperty('--kg', c + '99'); } else el.style.removeProperty('--kc'); return; }
+      el.style.removeProperty('--kc'); el.style.removeProperty('--kg');
       el.dataset.state = f ? f.kind : l === clear ? 'clear' : '';
     });
   }
@@ -37,6 +39,10 @@ export function createPiano(root, onPress) {
       for (let i = 1; i < n; i++) { const b = document.createElement('div'); b.className = 'bkey'; b.style.left = (i / n * 100) + '%'; deck.appendChild(b); }
       paint();
     },
+    /** Menu mode: { lane: '#rrggbb' } paints those keys in their colour and dims the rest (null = back to normal play). */
+    setMenu(map) { menu = map; paint(); },
+    /** The playable keys in left-to-right order: white keys, and black keys that can be pressed (tank/Santa/menu layout). */
+    keys() { return { whites: [...root.querySelectorAll('.wkey')].map(e => +e.dataset.lane), blacks: [...root.querySelectorAll('.bkey.play')].map(e => +e.dataset.lane) }; },
     /** The key to press now (the clear lane of the next row). */
     setClear(lane) { clear = lane; paint(); },
     /** Show how a press went: 'clear' | 'soft' | 'hard'. */

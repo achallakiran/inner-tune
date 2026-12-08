@@ -15,6 +15,7 @@ import { ADMIN_ENABLED, ADS, entryById, paramsFor, pickNext } from '../config/ca
 import { load as loadSave, save as writeSave } from '../config/save.js';
 import { TUTORIAL } from '../config/tutorial.js';
 import { runTutorial } from './tutorial.js';
+import { createKeyMenu } from '../lib/keymenu.js';
 
 const rawParams = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 const TUT = rawParams.has('tutorial'), ADMIN = ADMIN_ENABLED && rawParams.has('admin') && !TUT, entry = entryById(rawParams.get('s'));
@@ -37,6 +38,7 @@ const inst = getMode(params.get('game') ?? level.mode ?? 'lane').create({
   onHearts: (l, m, hit) => { showHearts(l, m, hit); if (hit && tutor) tutor.onHit(); },
 });
 let tutor = null;
+const km = createKeyMenu({ piano: inst.piano, root: $('piano') });
 const SVG_HEART = '<svg viewBox="0 0 24 22"><path d="M12 20.5 C2.5 13 1.2 6.5 5.8 3.4 C8.8 1.6 11.4 3 12 5.2 C12.6 3 15.2 1.6 18.2 3.4 C22.8 6.5 21.5 13 12 20.5Z"/></svg>';
 function showHearts(l, m, hit) {
   const el = $('hearts'); el.classList.add('on'); el.innerHTML = Array.from({ length: m }, (_, i) => `<i class="${i < l ? 'full' : 'lost'}">${SVG_HEART}</i>`).join('');
@@ -61,6 +63,11 @@ function finishPlay(res) {
     $('endT').textContent = res.lost ? 'Out of hearts' : 'Song complete!';
     $('endS').textContent = res.lost ? `${level.title}. The vehicle broke down. Try again!` : `${level.title} · ${res.big}${fresh ? ' · New tune unlocked!' : ''}`;
     $('end').style.display = 'flex';
+    km.show([   // the keys are the buttons: each label wears its key's colour
+      { at: 'L', label: 'Replay', color: '#4da6ff', note: 60, onPick: () => { km.hide(); $('end').style.display = 'none'; inst.restart(); } },
+      { at: 'M', label: 'Next song', color: '#4df08a', note: 64, size: 'big', onPick: () => nav('lane.html?s=' + pickNext(SAVE, level.id).id) },
+      { at: 'R', label: 'Menu', color: '#ffd34d', note: 67, onPick: () => nav('index.html') },
+    ]);
   };
   if (SAVE.plays % ADS.everyPlays === 0) showAd(show); else show();
 }
@@ -137,7 +144,7 @@ if (inst.heartsOn) showHearts(3, 3, false);
 if (TUT) tutor = runTutorial({ inst, showHearts, onDone: () => { SAVE.tutorial = true; writeSave(SAVE); nav(rawParams.get('then') === 'new' ? 'lane.html?s=' + pickNext(SAVE).id : 'index.html'); } });
 requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => veil.classList.add('off'), player ? 250 : 0)));
 
-const relayout = () => { const vp = inst.layout(); weather.resize(vp.w, vp.h); };
+const relayout = () => { const vp = inst.layout(); weather.resize(vp.w, vp.h); km.refresh(); };
 addEventListener('resize', relayout);
 addEventListener('orientationchange', () => setTimeout(relayout, 200));
 inst.onContact(ev => { weather.accent(ev.hard ? 2 : .6); if (ev.strength) navigator.vibrate?.(ev.hard ? [40, 30, 60] : 15); });

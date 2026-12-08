@@ -104,3 +104,11 @@ body.nofx #world { filter: none !important; animation: none !important; }
 #pause .card { max-height: 96vh; overflow-y: auto; }
 @media (max-height: 520px) { #pause .card { gap: 5px; padding-top: 6px; padding-bottom: 8px; } #pause .row { margin: 0; } #pause .row label { font-size: 16px; } #pause .card h1 { font-size: 28px; line-height: 1; } #pause .row.btns { margin-top: 2px; } }
 
+
+/* menu mode keys: each key wears the colour of the option labelled above it */
+.wkey[data-state=menu] { background: linear-gradient(color-mix(in srgb, var(--kc) 45%, #fff), var(--kc)); box-shadow: 0 -22px 44px var(--kg), inset 0 0 0 3px var(--kc); }
+.wkey[data-state=menuhit] { background: linear-gradient(#fff, var(--kc)); box-shadow: 0 -34px 60px var(--kg), inset 0 0 0 4px #fff; transform: translateY(3px); }
+.wkey[data-state=off] { opacity: .5; filter: brightness(.82); }
+.bkey.play[data-state=menu] { background: linear-gradient(var(--kc), color-mix(in srgb, var(--kc) 55%, #000)); box-shadow: 0 -22px 44px var(--kg), inset 0 0 0 3px #fff8; }
+.bkey.play[data-state=menuhit] { background: var(--kc); box-shadow: 0 -34px 60px var(--kg), inset 0 0 0 4px #fff; }
+.bkey.play[data-state=off] { opacity: .6; }

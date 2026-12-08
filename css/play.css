@@ -31,3 +31,6 @@ body.admin #hearts { top: 52px; }
 .xmark::before { content: ''; }
 .xmark { margin-left: -20px; margin-top: -30px; }
 body.tutorial #hud .h, body.tutorial #hud .bar { opacity: .35; }
+
+/* end card: the piano keys are the buttons */
+body.player #piano { z-index: 7; } body.player #end .chips { display: none; } body.player #end { padding-bottom: 28vh; }

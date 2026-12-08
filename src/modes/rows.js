@@ -72,6 +72,7 @@ export const createRowsMode = ({ id, label, makeWorld }) => ({
       layout: rebuild,
       start() { started = true; lives = HEARTS.max; lost = false; run = newRun(); rebuild(); onHearts?.(lives, HEARTS.max, false); },
       restart() { run.reset(); lives = HEARTS.max; lost = false; dmgfx?.set(0); onHearts?.(lives, HEARTS.max, false); rebuild(); },
+      get piano() { return piano; },
       get lives() { return lives; }, get heartsOn() { return heartsOn; }, get lost() { return lost; },
       /** Refill the hearts and clear the damage (the tutorial does this after every hit). */
       refill() { lives = HEARTS.max; lost = false; dmgfx?.set(0); onHearts?.(lives, HEARTS.max, false); },

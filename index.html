@@ -13,13 +13,8 @@
 <body class="menu">
 <canvas id="sky"></canvas>
 <div id="title"><div class="logo"><span class="l1">INNER</span><span class="l2">TUNE</span></div><div class="by">an ADA Studios game</div></div>
-<div id="buttons">
-  <button id="bNew" class="big">New Game</button>
-  <button id="bTut">Tutorial</button>
-  <button id="bTunes">My Tunes</button>
-</div>
 <div id="piano"></div>
-<div id="tunes"><div class="sheet"><div class="top"><h1>My Tunes</h1><div id="tCount"></div></div><div id="tList"></div><button id="tBack" class="big">Back</button></div></div>
+<div id="tunes"><button id="tBack" aria-label="Back">✕</button><div class="top"><h1 id="tGenre"></h1><div id="tCount"></div><div id="tDots"></div></div><div id="car"></div></div>
 <script src="src/lib/native.js"></script>
 <script type="module" src="src/menu/menu.js"></script>
 </body>
