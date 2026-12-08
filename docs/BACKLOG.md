@@ -129,3 +129,13 @@ Ballet and Clown stages (code and their tests) moved to `_backup/modes` and `_ba
 - Next: Italy rain-walk silhouette scene in a Japanese ink-wash look (umbrella man, puddles). TODO: real-phone FPS (about 199k triangles, 87 draw calls headless; trim towers if slow).
 
 - Santa/Bangalore feedback pass: wider cloud rows (ROW 22), clearer clouds, houses no longer throw coal, [] only on chimneys, sleigh spins and clouds dissipate on hit; Bangalore bike barrel-rolls, vehicles stay put.
+
+## Genres, stage mapping and song policy (planned)
+- Audience: ages 9-25 core, family play; rate 9+; no child-directed ads.
+- Launch with 24-30 polished songs (not all 61), about 5-6 per genre, first 10-12 free; add 2-4 a month. Easy/Hard = 3 or 5 lanes on the same chart.
+- Genres: Classical, Ragtime/Jazz, Christmas, Indian, Rock-style originals (original songs written in rock/blues style; no licensed pop).
+- Default stage per song: Santa = Christmas; Space = Clair de Lune, Gymnopedie, Nocturne, Ave Maria, lullabies; Tank = Turkish March, 1812, Valkyries, Radetzky, William Tell; Bangalore = Night Drive + Indian set; Road forest = the bright classics.
+- Black-and-white stages (one shared monochrome grade plus a single accent colour): rain noir, ink-wash (also the Italy rain-walk), silent film (ragtime), giant keyboard.
+- Public-domain rule: composers who died before about 1955; US works published up to 1930; do not copy modern arrangements or recordings.
+- Indian set (safe, public domain): Saare Jahan Se Achha, Vaishnava Jana To, Raghupati Raghav, Tyagaraja and Purandara Dasa kritis, Tagore songs other than the anthem.
+- DO NOT use Jana Gana Mana or Vande Mataram in scored gameplay (national-honour laws, Vande Mataram added to the 1971 Act in 2026). Newsreel stage gets a non-anthem song. Get legal review before any use.
