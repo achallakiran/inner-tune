@@ -9,12 +9,14 @@
 <link rel="preload" href="fonts/Bangers.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lane.css">
 <link rel="stylesheet" href="css/menu.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+<script>if (!/[?&]nointro\b/.test(location.search) && !sessionStorage.getItem('it.intro')) document.documentElement.classList.add('introing');</script>
 </head>
 <body class="menu">
-<canvas id="sky"></canvas>
+<canvas id="world"></canvas>
 <div id="title"><div class="logo"><span class="l1">INNER</span><span class="l2">TUNE</span></div><div class="by">an ADA Studios game</div></div>
 <div id="piano"></div>
-<div id="tunes"><button id="tBack" aria-label="Back">✕</button><div class="top"><h1 id="tGenre"></h1><div id="tCount"></div><div id="tDots"></div></div><div id="car"></div></div>
+<div id="tunes"><button id="tBack" aria-label="Back">✕</button><div class="top"><h1 id="tGenre"></h1><div id="tCount"></div><div id="tDots"></div></div></div>
 <script src="src/lib/native.js"></script>
 <script type="module" src="src/menu/menu.js"></script>
 </body>

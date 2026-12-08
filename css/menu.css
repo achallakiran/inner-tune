@@ -50,3 +50,11 @@ body.leaving #klabels { opacity: 0; transition: opacity .4s; }
 .cd b { display: block; font-weight: 400; font-size: clamp(24px, 7.4vw, 34px); line-height: 1; padding: 10px 12px 0; } .cd small { display: block; font-size: 16px; color: #6b5f50; padding: 4px 12px 0; } .cd .best { font-size: 18px; color: #1c7a42; padding: 6px 12px 0; }
 .cd.locked { background: #20264a; color: #8a93c8; } .cd.locked small { color: #5d6594; } .cd.locked .art { filter: grayscale(1) brightness(.45); }
 .cd.shake { animation: cdshake .35s; } @keyframes cdshake { 20% { translate: -8px 0; } 60% { translate: 8px 0; } }
+
+/* intro first: nothing of the title shows until the ADA Studios screen is done */
+html.introing body > *:not(.ada-intro) { visibility: hidden !important; }
+body.menu #title { transition: opacity .7s, transform .7s; } body.menu #title.away { opacity: 0; transform: translateY(-22px) scale(.96); }
+/* My Tunes header floats over the 3D road; the road and the banners are the cards */
+body.menu #tunes { background: none; pointer-events: none; bottom: auto !important; height: 150px; } body.menu #tunes #tBack { pointer-events: auto; }
+body.menu #tunes .top { text-shadow: 0 2px 8px #000; }
+body.menu.fade-in > * { animation: fadein .8s ease backwards; } @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }

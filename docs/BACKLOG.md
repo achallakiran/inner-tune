@@ -151,3 +151,9 @@ Ballet and Clown stages (code and their tests) moved to `_backup/modes` and `_ba
 - TODO: a way to leave a game mid-song (no pause menu means no exit); Capacitor wrapper for the real ads; real-phone FPS.
 
 - Key menus (`src/lib/keymenu.js`): every menu option sits above its piano key in the key's colour and the key glows the same colour; pressing the key or tapping the label picks it. Title: Tutorial (blue, left), New Game (green, middle), My Tunes (gold, right). My Tunes is a card carousel: Prev (blue) / Play (green) / Next (violet) on the white keys, Genre prev/next (orange) on the two black keys; a locked card shakes instead of playing. End card: Replay (blue) / Next song (green) / Menu (gold). A small X returns from My Tunes.
+
+## Car-driven title and My Tunes (done)
+- ADA Studios intro now runs first; the title and all sound only start after it completes (`html.introing` hides everything else).
+- Title is a night-road car scene: green key drives the car to three gates (Start green / Tutorial blue / My Tunes gold), keys match gate colours.
+- My Tunes: cards are banners across the road. Category on left white + left black key; middle = car left, right = car right, right black = Go; edge lane scrolls the card window.
+- Open: landscape check, exit button mid-song, real-phone FPS.

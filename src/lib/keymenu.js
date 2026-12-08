@@ -22,7 +22,7 @@ export function createKeyMenu({ piano, root }) {
       const key = root.querySelector(`[data-lane="${s.lane}"]`); if (!key || !s.el) continue;
       const r = key.getBoundingClientRect(), black = s.at[0] === 'b';
       s.el.style.left = (r.left + r.width / 2) + 'px'; s.el.style.top = (black ? top - 96 : top - (s.size === 'big' ? 66 : 54)) + 'px';
-      s.el.style.maxWidth = Math.max(70, black ? r.width * 2.4 : r.width - 8) + 'px';
+      if (!s.wide) s.el.style.maxWidth = Math.max(70, black ? r.width * 2.4 : r.width - 8) + 'px';
     }
   }
   return {
