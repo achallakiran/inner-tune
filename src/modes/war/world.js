@@ -187,6 +187,7 @@ function fireAt(getPos, onHit, delay = .12) { shells.push({ delay, t: 0, T: .6, 
     },
     teleport(index, lane) { S.index = index; S.P = index; S.vP = 0; if (lane % 2 === 0) S.lane = whiteLane(lane); S.x = laneX(S.lane); S.vx = 0; S.yaw = S.yawT = 0; S.pitch = .15; clearObjs(); stream(); },
     onContact(fn) { listeners.push(fn); },
+    damageAnchor() { return new THREE.Vector3(player.root.position.x, 1.8, player.root.position.z + .8); },
     setPixelRatio(r) { renderer.setPixelRatio(r); },
     stats() { return { ...renderer.info.render, rows: objs.size }; },
     update(now = performance.now()) {

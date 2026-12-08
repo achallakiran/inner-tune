@@ -8,13 +8,19 @@
 <title>Inner Tune — Lane Drive</title>
 <link rel="preload" href="fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lane.css">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="css/play.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 </head>
 <body>
+<div id="veil"><div class="logo"><span class="l1">INNER</span><span class="l2">TUNE</span></div></div>
 <canvas id="world"></canvas>
 <div id="film"><i class="vig"></i><i class="grain"></i><i class="scr s1"></i><i class="scr s2"></i></div>
 <div id="hud"></div>
+<div id="hearts"></div><div id="hurt"></div>
 <div id="piano"></div>
+<div id="tut"><div id="cap"></div></div>
+<div id="finger"><span class="rp"></span><svg width="56" height="72" viewBox="0 0 56 72"><path d="M10 12 C10 8.5 12.7 6 16 6 C19.3 6 22 8.5 22 12 V27 C23.2 25.6 25.2 25.2 27 25.8 C28.8 24.6 31.6 24.8 33.2 26.4 C35.2 25.4 38.2 25.8 39.8 27.8 C42.6 27.2 45 29.4 45 32.6 V46 C45 58 39 66 31 66 H24 C19 66 15.5 62.5 13 57 L6.5 45.5 C5.5 43 8 40.8 10 42.5 Z" fill="#fff" fill-opacity=".96" stroke="#2d2a5c" stroke-opacity=".35" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
 <div id="start"><h1>Lane Drive</h1><div id="levels"></div><h1 id="lvTitle"></h1><p id="lvPiece"></p><p id="lvBlurb"></p><p>Press the green key. Every press moves the road one step, right or wrong. Mud, puddles and rocks cost you.</p>
   <div class="chips"><button id="mPoints" class="on">Points</button><button id="mTime">Best Time</button></div><div class="chips"><button id="go">Tap to drive</button><button id="sReject">Reject song</button></div></div>
 <button id="pauseBtn" aria-label="Pause">❚❚</button>
@@ -30,7 +36,8 @@
   <div class="row btns small"><button id="pReject">Reject song</button><button id="pRejList">Rejected (0)</button></div>
 </div></div>
 <div id="rej"><div class="card"><h1>Rejected</h1><ul id="rejList"></ul><div class="row btns"><button id="rejCopy">Copy list</button><button id="rejClose" class="on">Back</button></div></div></div>
-<div id="end"><h1 id="endT"></h1><p id="endS"></p><button id="again">Play again</button></div>
+<div id="end"><h1 id="endT"></h1><p id="endS"></p><div class="chips"><button id="again">Replay</button><button id="eNext">Next song</button><button id="eMenu">Menu</button></div></div>
+<script src="src/lib/native.js"></script>
 <script type="module" src="src/shell/main.js"></script>
 </body>
 </html>

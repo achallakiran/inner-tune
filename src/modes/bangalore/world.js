@@ -162,6 +162,7 @@ const api = {
   },
   teleport(index, lane) { S.index = index; S.P = index; S.vP = 0; S.lane = clamp(lane, 0, 2); S.x = laneX(S.lane); S.vx = 0; clearObjs(); stream(); },
   onContact(fn) { listeners.push(fn); },
+  damageAnchor() { return new THREE.Vector3(player.position.x, player.position.y + (character === 'car' ? 1.4 : 1.8), player.position.z + .6); },
   setPixelRatio(r) { renderer.setPixelRatio(r); },
   stats() { return { ...renderer.info.render, rows: objs.size }; },
   update(now = performance.now()) {

@@ -1,5 +1,6 @@
 // Shell: everything around a game mode: song picker, start/pause/end cards, reject list, effects switches, weather, FPS.
 // A game mode (src/modes/*) draws the game; the shell never touches its rows, lanes or world.
+// Player flow: lane.html?s=<song id> (song and stage come from src/config/campaign.js) or ?tutorial=1. Admin/test shell: lane.html?admin=1 plus the options below (&hearts=1 turns hearts on, &testad=1 previews the ad).
 // URL options: ?level=<id>  ?game=lane|blank (default: the level's mode, else lane)  ?pal=forest|desert|night  ?lanes=3|5  ?mode=points|time  ?bend=0  ?char=car|bike  ?wx=rain,snow,wind,fog,lightning,stars,clouds,fireflies,petals  ?go=1
 import { LEVELS, levelById } from '../lane/levels.js';
 import { createWeather, WEATHER_KINDS, weatherLabel } from '../lane/fx/weather.js';
@@ -10,8 +11,20 @@ import { getMode } from '../engine/registry.js';
 import '../modes/index.js';
 import { BUILD } from '../version.js';
 import { createPerf, FEATURES } from '../lane/perf.js';
+import { ADMIN_ENABLED, ADS, entryById, paramsFor, pickNext } from '../config/campaign.js';
+import { load as loadSave, save as writeSave } from '../config/save.js';
+import { TUTORIAL } from '../config/tutorial.js';
+import { runTutorial } from './tutorial.js';
 
-const params = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+const rawParams = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+const TUT = rawParams.has('tutorial'), ADMIN = ADMIN_ENABLED && rawParams.has('admin') && !TUT, entry = entryById(rawParams.get('s'));
+if (!ADMIN && !TUT && !entry) { location.replace('index.html'); await new Promise(() => {}); }   // players only ever arrive with a song id
+const params = ADMIN ? rawParams : TUT ? new URLSearchParams(`level=${TUTORIAL.level}&lanes=3`) : paramsFor(entry);
+for (const k of ['testad', 'wx']) if (rawParams.has(k) && !params.has(k)) params.set(k, rawParams.get(k));
+const SAVE = loadSave(), player = !ADMIN;
+document.body.classList.add(player ? 'player' : 'admin');
+const veil = $('veil');
+const nav = url => { document.body.classList.add('leaving'); veil.classList.remove('off'); setTimeout(() => { location.href = url; }, 700); };
 const SEED = 7, level = levelById(params.get('level')), song = await loadSong(level);
 let mode = params.get('mode') === 'time' ? 'time' : 'points';
 let paused = false, wxKinds = [], weather, syncFxChips = null, lastFx = {};
@@ -20,8 +33,37 @@ const NO_WEATHER = { kinds: [], resize() {}, update() {}, accent() {}, dispose()
 const perf = createPerf({ onChange: applyFx });
 const inst = getMode(params.get('game') ?? level.mode ?? 'lane').create({
   level, song, params, seed: SEED, els: { world: $('world'), piano: $('piano'), hud: $('hud') },
-  onFinish: res => { $('endT').textContent = res.big; $('endS').textContent = res.small; $('end').style.display = 'flex'; },
+  onFinish: res => player ? finishPlay(res) : (($('endT').textContent = res.big), ($('endS').textContent = res.small), ($('end').style.display = 'flex')),
+  onHearts: (l, m, hit) => { showHearts(l, m, hit); if (hit && tutor) tutor.onHit(); },
 });
+let tutor = null;
+const SVG_HEART = '<svg viewBox="0 0 24 22"><path d="M12 20.5 C2.5 13 1.2 6.5 5.8 3.4 C8.8 1.6 11.4 3 12 5.2 C12.6 3 15.2 1.6 18.2 3.4 C22.8 6.5 21.5 13 12 20.5Z"/></svg>';
+function showHearts(l, m, hit) {
+  const el = $('hearts'); el.classList.add('on'); el.innerHTML = Array.from({ length: m }, (_, i) => `<i class="${i < l ? 'full' : 'lost'}">${SVG_HEART}</i>`).join('');
+  if (hit) { for (const [e, c] of [[el, 'hit'], [$('hurt'), 'on']]) { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); } }
+}
+// ---- a finished play (player mode): save, unlock, maybe an ad, then the end card
+function showAd(done) {
+  const N = window.ITNative;
+  if (N?.ads.available() && N.ads.ready()) return N.ads.showInterstitial(done);   // real ad, app only (like Mystic Cubes)
+  if (!params.has('testad')) return done();
+  const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:40;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:Bangers,cursive;letter-spacing:.06em;font-size:30px';
+  d.innerHTML = '<div>TEST AD</div><button style="font:inherit;font-size:22px;padding:6px 18px;border-radius:6px;border:3px solid #fff;background:#333;color:#fff" disabled>Close in 3</button>';
+  document.body.appendChild(d); const b = d.querySelector('button'); let n = 3;
+  const iv = setInterval(() => { n--; if (n > 0) b.textContent = 'Close in ' + n; else { clearInterval(iv); b.disabled = false; b.textContent = 'Close'; b.onclick = () => { d.remove(); done(); }; } }, 1000);
+}
+function finishPlay(res) {
+  if (TUT) return;
+  SAVE.plays++; let fresh = false;
+  if (!res.lost) { const u = SAVE.unlocked[level.id] ?? (SAVE.unlocked[level.id] = { wins: 0, best: 0 }); fresh = u.wins === 0; u.wins++; u.best = Math.max(u.best, res.points); }
+  writeSave(SAVE);
+  const show = () => {
+    $('endT').textContent = res.lost ? 'Out of hearts' : 'Song complete!';
+    $('endS').textContent = res.lost ? `${level.title}. The vehicle broke down. Try again!` : `${level.title} · ${res.big}${fresh ? ' · New tune unlocked!' : ''}`;
+    $('end').style.display = 'flex';
+  };
+  if (SAVE.plays % ADS.everyPlays === 0) showAd(show); else show();
+}
 const wx = (params.get('wx') ?? (inst.defaultWeather ?? level.weather ?? []).join(',')).split(',').filter(Boolean);
 wxKinds = wx;
 function mkWeather() {
@@ -64,7 +106,7 @@ createSongPicker($('levels'), visible(), level.id, id => { const q = new URLSear
 
 // ---- pause menu
 function setPaused(on) {
-  if (!inst.canPause() || on === paused) return;
+  if (player || !inst.canPause() || on === paused) return;
   paused = on; $('pause').style.display = on ? 'flex' : 'none';
   perf.pause(); inst.pause(on);
 }
@@ -85,9 +127,15 @@ createChips($('pStage'), [['lane', 'Road'], ['space', 'Space'], ['war', 'Tank'],
 syncFxChips = f => document.querySelectorAll('#pFx button').forEach(b => b.classList.toggle('on', !!f[b.dataset.v]));
 function setMode(m) { mode = m; $('mPoints').classList.toggle('on', m === 'points'); $('mTime').classList.toggle('on', m === 'time'); inst.setScoring(m); }
 $('mPoints').onclick = () => setMode('points'); $('mTime').onclick = () => setMode('time'); setMode(mode);
-$('go').onclick = () => { unlockAudio(); inst.start(); $('start').style.display = 'none'; $('pauseBtn').style.display = 'block'; };
+$('go').onclick = () => { unlockAudio(); inst.start(); $('start').style.display = 'none'; if (!player) $('pauseBtn').style.display = 'block'; };
 $('again').onclick = () => { inst.restart(); $('end').style.display = 'none'; };
-if (params.has('go')) { setTimeout(() => $('go').click(), 0); }
+$('eNext').onclick = () => nav('lane.html?s=' + pickNext(SAVE, level.id).id);
+$('eMenu').onclick = () => nav('index.html');
+if (params.has('go') || player) { setTimeout(() => $('go').click(), 0); }
+if (player) $('piano').addEventListener('pointerdown', unlockAudio, true);   // phones only start sound inside a tap
+if (inst.heartsOn) showHearts(3, 3, false);
+if (TUT) tutor = runTutorial({ inst, showHearts, onDone: () => { SAVE.tutorial = true; writeSave(SAVE); nav(rawParams.get('then') === 'new' ? 'lane.html?s=' + pickNext(SAVE).id : 'index.html'); } });
+requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => veil.classList.add('off'), player ? 250 : 0)));
 
 const relayout = () => { const vp = inst.layout(); weather.resize(vp.w, vp.h); };
 addEventListener('resize', relayout);

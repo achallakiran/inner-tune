@@ -1,0 +1,33 @@
+/* Player-mode extras on the game page: intro veil, hearts, hurt flash, tutorial finger and captions. */
+#veil { position: fixed; inset: 0; z-index: 30; background: linear-gradient(#070b24, #1a2a62 60%, #3b4f9a); display: flex; align-items: flex-start; justify-content: center; padding-top: 11vh; transition: opacity .9s ease; pointer-events: all; }
+#veil.off { opacity: 0; pointer-events: none; }
+#veil .logo { transition: transform .9s ease, opacity .9s; } #veil.off .logo { transform: translateY(-16px) scale(.94); opacity: 0; }
+body.admin #veil { display: none; }
+body.player #pauseBtn, body.player #start, body.player #pause { display: none !important; }
+body.admin #hearts:not(.on), body.admin #hurt { display: none; } body.admin #eNext, body.admin #eMenu { display: none; }
+
+#hearts { position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); display: flex; gap: 6px; z-index: 6; pointer-events: none; }
+body.admin #hearts { top: 52px; }
+#hearts i { width: 30px; height: 28px; display: block; filter: drop-shadow(2px 2px 0 var(--ink)); transition: transform .2s; }
+#hearts svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#hearts svg path { fill: #ff4a5c; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+#hearts i.lost svg path { fill: #3a2a3a; stroke: #14110f; } #hearts i.lost { transform: scale(.82); opacity: .75; }
+#hearts.hit { animation: heartshake .45s; } @keyframes heartshake { 20% { transform: translateX(calc(-50% - 7px)); } 60% { transform: translateX(calc(-50% + 7px)); } 100% { transform: translateX(-50%); } }
+#hearts.spot { z-index: 12; transform: translateX(-50%) scale(1.5); top: 20vh; transition: all .4s; } #hearts.spot i.full svg { animation: beat .8s ease-in-out infinite; } @keyframes beat { 50% { transform: scale(1.18); } }
+#hurt { position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: 0; background: radial-gradient(ellipse at center, rgba(255,40,40,0) 38%, rgba(255,40,40,.55) 100%); }
+#hurt.on { animation: hurt .6s ease-out; } @keyframes hurt { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+#tut { position: fixed; inset: 0; z-index: 11; pointer-events: none; display: none; } #tut.on { display: block; }
+#cap { position: absolute; left: 50%; top: 24vh; transform: translateX(-50%); width: min(88vw, 460px); text-align: center; font-family: var(--comic); letter-spacing: .05em; font-size: 28px; line-height: 1.1; color: var(--ink); background: #fff7d6; border: 4px solid var(--ink); border-radius: 12px; box-shadow: 6px 6px 0 var(--ink); padding: 12px 14px 8px; }
+#cap:empty { display: none; } #cap.pop { animation: pop .35s; } @keyframes pop { 0% { transform: translateX(-50%) scale(.85); } 70% { transform: translateX(-50%) scale(1.05); } 100% { transform: translateX(-50%) scale(1); } }
+#finger { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .3s, transform .28s ease; z-index: 12; filter: drop-shadow(0 3px 5px rgba(20,16,50,.55)); }
+#finger.on { opacity: 1; }
+#finger .rp { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #fff; opacity: 0; animation: rp 1.4s ease-out infinite; }
+@keyframes rp { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+#finger svg { position: absolute; left: -16px; top: -6px; animation: tap 1.4s ease-in-out infinite; }
+@keyframes tap { 0%, 100% { transform: translate(3px, 6px); } 40% { transform: translate(0, 0); } }
+.xmark { position: fixed; left: 0; top: 0; width: 0; height: 0; display: none; z-index: 12; pointer-events: none; }
+.xmark { font-family: var(--comic); font-size: 54px; color: #ff4a5c; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--ink); }
+.xmark::before { content: ''; }
+.xmark { margin-left: -20px; margin-top: -30px; }
+body.tutorial #hud .h, body.tutorial #hud .bar { opacity: .35; }

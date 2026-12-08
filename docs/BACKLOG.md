@@ -139,3 +139,13 @@ Ballet and Clown stages (code and their tests) moved to `_backup/modes` and `_ba
 - Public-domain rule: composers who died before about 1955; US works published up to 1930; do not copy modern arrangements or recordings.
 - Indian set (safe, public domain): Saare Jahan Se Achha, Vaishnava Jana To, Raghupati Raghav, Tyagaraja and Purandara Dasa kritis, Tagore songs other than the anthem.
 - DO NOT use Jana Gana Mana or Vande Mataram in scored gameplay (national-honour laws, Vande Mataram added to the 1971 Act in 2026). Newsreel stage gets a non-anthem song. Get legal review before any use.
+
+## Player flow (title screen, config-driven songs, hearts, ads, tutorial)
+- `index.html` is the player entry: ADA Studios intro (once per app launch, `?nointro` skips) -> title screen with the shared piano, falling-note attract mode and New Game / Tutorial / My Tunes. The old play-test page is in `_backup/pages/`.
+- `src/config/campaign.js` is the one place that fixes songs and stages (30 songs: genre + stage each). Also holds `HEARTS` (3 hearts; `lossOn: 'hard'` = collisions cost a heart, `'any'` = every wrong key), `ADS.everyPlays` (2) and `ADMIN_ENABLED` (set false to disable the admin URL before release). New Game picks a random song, preferring ones not yet unlocked.
+- Players arrive at `lane.html?s=<song id>`: no pause menu, no song/stage choice, a veil fades from the title look into the stage. Win unlocks the song card (My Tunes, grouped by genre, tap to replay); loss does not.
+- Admin: `lane.html?admin=1` keeps the full test shell (pause menu, song picker, every stage/char/weather). Hearts are off there unless `&hearts=1`; `&testad=1` previews the ad; `?admin=1&tutorial=1` is not needed, use `lane.html?tutorial=1`.
+- Hearts: a hit loses one, the vehicle smokes more each time (`src/lib/damagefx.js`, shared by all stages via `world.damageAnchor()`), after 3 it stops and the end card shows. Tutorial refills hearts after every hit.
+- Ads: `src/lib/native.js` (AdMob via Capacitor, copied from Mystic Cubes; no-op on the web). A full-screen ad shows before the end card after every 2nd play (win or loss). Keep `USE_TEST_ADS` true until release and fill the real ad unit IDs.
+- Tutorial script: `src/config/tutorial.js` (finger on the green key, red crosses on the others, hearts spotlight). First New Game runs it automatically.
+- TODO: a way to leave a game mid-song (no pause menu means no exit); Capacitor wrapper for the real ads; real-phone FPS.

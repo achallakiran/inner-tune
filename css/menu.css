@@ -1,0 +1,31 @@
+/* Title screen: night sky with falling notes above the same piano the stages use. */
+body.menu { background: #0a1030; }
+#sky { position: fixed; left: 0; top: 0; }
+#title { position: fixed; left: 0; right: 0; top: 11vh; text-align: center; pointer-events: none; transition: opacity .55s, transform .55s; }
+.logo { font-family: var(--comic); line-height: .86; letter-spacing: .05em; transform: rotate(-3deg); }
+.logo span { display: block; font-size: min(26vw, 150px); color: #ffd34d; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; text-shadow: 6px 6px 0 var(--ink), 0 0 40px rgba(255,211,77,.35); }
+.logo .l2 { color: #4df08a; margin-top: .02em; }
+.by { margin-top: 18px; font-size: 8px; letter-spacing: .15em; opacity: .75; }
+#buttons { position: fixed; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; transition: opacity .45s, transform .45s; }
+#buttons button { font-family: var(--comic); font-size: 24px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 6px; padding: 9px 22px 6px; box-shadow: 4px 4px 0 var(--ink); min-width: 210px; }
+#buttons button.big { font-size: 34px; background: #4df08a; min-width: 250px; }
+#buttons button:active, #tBack:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+body.leaving #title { opacity: 0; transform: translateY(-14px) scale(.96); } body.leaving #buttons { opacity: 0; transform: translateY(10px); } body.leaving #sky { opacity: 0; transition: opacity .6s .1s; }
+#sky { transition: opacity .3s; }
+
+#tunes { position: fixed; inset: 0; display: none; z-index: 8; background: #0a1030; font-family: var(--comic); letter-spacing: .05em; }
+#tunes.on { display: block; }
+#tunes .sheet { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: max(18px, env(safe-area-inset-top)) 16px 30px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#tunes h1 { font-weight: 400; font-size: 44px; color: #ffd34d; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--ink); transform: rotate(-2deg); }
+#tunes .top { text-align: center; } #tCount { font-size: 18px; opacity: .85; margin-top: 4px; }
+#tList { width: min(96vw, 560px); display: flex; flex-direction: column; gap: 18px; }
+.genre h2 { font-weight: 400; font-size: 24px; color: #4df08a; margin-bottom: 8px; text-shadow: 2px 2px 0 var(--ink); }
+.genre .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.card { position: relative; text-align: left; background: #fff7d6; color: var(--ink); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 var(--ink); padding: 8px 10px 6px; min-height: 76px; font-family: var(--comic); }
+.card b { display: block; font-weight: 400; font-size: 21px; line-height: 1.05; } .card small { display: block; font-size: 13px; color: #6b5f50; margin-top: 3px; }
+.card .stage { position: absolute; right: 6px; top: 6px; font-size: 11px; background: var(--ink); color: #ffd34d; border-radius: 4px; padding: 2px 5px 0; }
+.card .best { font-size: 13px; color: #1c7a42; margin-top: 2px; }
+.card:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.card.locked { background: #20264a; color: #7b84b5; border-color: #0a0d22; box-shadow: 4px 4px 0 #0a0d22; pointer-events: none; } .card.locked small { color: #5d6594; } .card.locked .stage { background: #0a0d22; color: #5d6594; }
+#tBack { font-size: 28px; font-family: var(--comic); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: #ffd34d; border: 3px solid var(--ink); border-radius: 6px; padding: 8px 26px 5px; box-shadow: 4px 4px 0 var(--ink); margin-top: 6px; }
+@media (max-height: 520px) { #title { top: 4vh; } .logo span { font-size: 18vh; } .logo { display: flex; gap: 14px; justify-content: center; transform: rotate(-2deg); } .logo span { display: inline; } .by { margin-top: 8px; } #buttons { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px; } #buttons button { font-size: 18px; min-width: 0; } #buttons button.big { font-size: 22px; min-width: 0; } }

@@ -4,40 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0b1330">
-<title>Inner Tune — Moonlight Lake</title>
-<link rel="preload" href="fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/main.css">
-<script type="importmap">
-{
-  "imports": {
-    "three": "./vendor/three/three.module.min.js",
-    "three/addons/": "./vendor/three/addons/"
-  }
-}
-</script>
+<meta name="theme-color" content="#0a1030">
+<title>Inner Tune</title>
+<link rel="preload" href="fonts/Bangers.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/lane.css">
+<link rel="stylesheet" href="css/menu.css">
 </head>
-<body>
-<canvas id="world"></canvas>
-<canvas id="keys"></canvas>
-<div id="panel" class="panel folded">
-  <div class="row head"><span class="brand">Inner Tune</span><span class="sub" id="stageName">play test</span><button id="fold" aria-label="Show panel">+</button></div>
-  <div class="body">
-    <div class="row"><label for="tod">Story</label><input id="tod" type="range" min="0" max="1000" value="0"><span id="todLabel" class="val">bar 1</span></div>
-    <div class="row btns"><a class="chip" href="?stage=moonlight-lake">Moonlight Lake</a><a class="chip" href="?stage=night-drive">Night Drive</a><a class="chip" href="lane.html">Lane Drive</a></div>
-    <div class="row btns">
-      <button id="follow" class="on">Follow song</button>
-      <button id="restart">Restart</button>
-      <button id="keysBtn" class="on">Keys</button>
-      <button id="fxBtn" class="on">Glow</button>
-    </div>
-    <div class="row small"><span id="fps">– fps</span></div>
-  </div>
+<body class="menu">
+<canvas id="sky"></canvas>
+<div id="title"><div class="logo"><span class="l1">INNER</span><span class="l2">TUNE</span></div><div class="by">an ADA Studios game</div></div>
+<div id="buttons">
+  <button id="bNew" class="big">New Game</button>
+  <button id="bTut">Tutorial</button>
+  <button id="bTunes">My Tunes</button>
 </div>
-<div id="progress"></div>
-<div id="end" class="endcard"><div class="t">Moonlight Lake</div><div class="s">The lake glows. He rows home.</div><button id="again">Play again</button></div>
-<div id="bubble" class="bubble" aria-live="polite"></div>
-<div id="rotate" class="overlay"><p>Turn your phone sideways</p></div>
-<script type="module" src="src/main.js"></script>
+<div id="piano"></div>
+<div id="tunes"><div class="sheet"><div class="top"><h1>My Tunes</h1><div id="tCount"></div></div><div id="tList"></div><button id="tBack" class="big">Back</button></div></div>
+<script src="src/lib/native.js"></script>
+<script type="module" src="src/menu/menu.js"></script>
 </body>
 </html>

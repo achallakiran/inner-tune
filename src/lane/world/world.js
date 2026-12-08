@@ -128,6 +128,7 @@ export function createLaneWorld(canvas, { palette = 'forest', bend = -1, carColo
     teleport(index, lane) { S.index = index; S.lane = lane; body.teleport(laneX(lane), -S.row * index); S.progress = index; stream(); },
     /** Called with every physics contact: { kind, fx, hard, strength, ... }. Haptics and sound hook in here. */
     onContact(fn) { contactListeners.push(fn); },
+    damageAnchor() { return new THREE.Vector3(body.state.x, body.state.y + 1.3, body.state.z + .6); },
     carPosition() { return new THREE.Vector3(body.state.x, body.state.y, body.state.z); },
     setPixelRatio(r) { renderer.setPixelRatio(r); },
     stats() { return { ...renderer.info.render, geometries: renderer.info.memory.geometries, chunks: S.chunks.size, rows: S.rowGroups.size }; },

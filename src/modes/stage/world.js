@@ -82,6 +82,7 @@ export function createStageWorld(canvas, { skinId = 'space', color = '#e8722a', 
     },
     teleport(index, lane) { S.index = index; S.lane = lane; S.x = S.tx = laneX(lane); S.z = S.tz = -S.row * index; S.vx = S.vz = 0; S.progress = index; stream(); },
     onContact(fn) { listeners.push(fn); },
+    damageAnchor() { return new THREE.Vector3(S.x, 1.9, S.z + .6); },
     setPixelRatio(r) { renderer.setPixelRatio(r); },
     stats() { return { ...renderer.info.render, groups: S.groups.size }; },
     update(now = performance.now()) {
